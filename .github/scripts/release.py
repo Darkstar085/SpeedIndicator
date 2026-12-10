@@ -70,7 +70,7 @@ def verify():
 
 def previous_tag(tag):
     repo = os.environ["GITHUB_REPOSITORY"]
-    return output(
+    tags = output(
         [
             "gh",
             "release",
@@ -80,16 +80,21 @@ def previous_tag(tag):
             "--limit",
             "100",
             "--json",
-            "tagName",
+            "tagName,isPrerelease",
             "--jq",
-            ".[].tagName",
+            ".[] | select(.isPrerelease == false) | .tagName",
         ]
     ).splitlines()
+    return [
+        item
+        for item in tags
+        if item != tag and re.fullmatch(r"v\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?", item)
+    ]
 
 
 def notes():
     version, tag, _ = version_info()
-    tags = [item for item in previous_tag(tag) if item != tag]
+    tags = previous_tag(tag)
     previous = tags[0] if tags else ""
     release_notes = ["## What's new", ""]
 

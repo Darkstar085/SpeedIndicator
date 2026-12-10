@@ -8,10 +8,16 @@ trap 'rm -f "$response_file"' EXIT
 page=1
 total=0
 
+auth_header=()
+if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+  auth_header=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+fi
+
 while true; do
   curl --fail --silent --show-error \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
+    ${auth_header[@]+"${auth_header[@]}"} \
     "${releases_url}?per_page=100&page=${page}" \
     -o "$response_file"
 
