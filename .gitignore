@@ -1,18 +1,33 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Gradle & build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Kotlin & native
+.kotlin/
+.cxx/
+.externalNativeBuild/
+
+# Local config & signing
 local.properties
-/.idea
-/.kotlin
-/keystore.properties
+keystore.properties
 *.jks
+*.keystore
+
+# IDE
+*.iml
+.idea/
+captures/
+
+# Logs & dumps
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# OS
+.DS_Store
+Thumbs.db

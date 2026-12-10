@@ -30,10 +30,10 @@
 - 🔔 Persistent live speed status bar indicator with optional upload speed and lock-screen visibility controls
 - 🔄 Automatic service recovery after process recreation and periodic six-hour recovery checks
 - ♻️ Automatic retry when the live speed stream encounters an error
-- 🔒 Usage Access, Battery Optimization, and OEM Auto-Start permission controls
+- 🔒 Usage Access, Battery Optimization, and OEM Auto-Start permission controls with guided Android 13+ restricted-settings help
 - ⬇️ Background update checks with SHA-256 verified APK downloads and in-app installation
 - 🚀 Foreground service with automatic startup after device boot
-- 📱 Modern Jetpack Compose and Material 3 UI with auto-hiding floating navigation bar
+- 📱 Modern Jetpack Compose and Material 3 UI with Vitro glassmorphism overlays, categorized Settings, floating navigation bar, and predictive back transitions
 
 ## 🖼️ Screenshots
 
@@ -48,18 +48,18 @@
 
 ## 🧰 Tech Stack
 
-| Area                    | Technology                                                                                       |
-|-------------------------|--------------------------------------------------------------------------------------------------|
-| Language                | Kotlin 2.4.21, Java 17                                                                           |
-| Android                 | Min API 28, compile / target API 37                                                              |
-| Build                   | Gradle 9.9.1, Android Gradle Plugin 9.5.1, KSP 2.3.14                                            |
-| UI                      | Jetpack Compose (BOM 2026.09.00), Material 3, Navigation Compose 2.10.2                          |
-| Dependency injection    | Hilt 2.60.1                                                                                      |
-| Local storage           | Room 2.8.5, Preferences DataStore 1.3.0                                                          |
-| Async & background work | Kotlin Coroutines / Flow, WorkManager 2.12.0, Android JobScheduler                               |
-| Serialization           | Kotlinx Serialization 1.13.0                                                                     |
-| UI libraries            | Lottie Compose 6.7.1, Vitro 0.1.0                                                                |
-| Testing                 | JUnit 4.13.2, Robolectric 4.18, Coroutines Test 1.11.0, AndroidX Test Core 1.6.1, Espresso 3.7.0 |
+| Area                    | Technology                                                                                                        |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------|
+| Language                | Kotlin 2.4.21, Java 17                                                                                            |
+| Android                 | Min API 28, compile API 37.2 / target API 37                                                                      |
+| Build                   | Gradle 9.9.4, Android Gradle Plugin 9.5.3, KSP 2.3.15                                                             |
+| UI                      | Jetpack Compose (BOM 2026.12.00), Material 3, Navigation Compose 2.10.2, Lifecycle 2.11.1                         |
+| Dependency injection    | Hilt 2.61                                                                                                         |
+| Local storage           | Room 2.8.5, Preferences DataStore 1.3.0                                                                           |
+| Async & background work | Kotlin Coroutines / Flow, WorkManager 2.12.0, Android JobScheduler                                                |
+| Serialization           | Kotlinx Serialization 1.13.0                                                                                      |
+| UI libraries            | Lottie Compose 6.7.1, Vitro 0.1.0                                                                                 |
+| Testing                 | JUnit 4.13.2, Robolectric 4.18.1, Coroutines Test 1.11.0, AndroidX Test Core 1.7.0, Espresso 3.7.0, Compose UI Test |
 
 ## 🗂️ Project Structure
 
@@ -114,6 +114,9 @@ data, domain, and UI packages.
 │       │           │   └── onboarding/
 │       │           ├── theme/
 │       │           └── util/
+│       ├── androidTest/
+│       │   └── kotlin/com/sipun/netspeedindicator/
+│       │       └── ui/                 # Instrumented Compose UI tests
 │       └── test/
 │           └── kotlin/com/sipun/netspeedindicator/
 │               ├── core/
@@ -147,7 +150,7 @@ data, domain, and UI packages.
 
 - Android Studio
 - JDK 17
-- Android SDK 37 for development
+- Android SDK 37.2 for development
 - Android 9.0 (API 28) or newer for the app
 
 ### Clone
