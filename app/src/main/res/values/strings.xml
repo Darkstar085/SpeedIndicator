@@ -30,6 +30,7 @@
     <string name="theme_light_desc">Clean and bright appearance</string>
     <string name="theme_dark_desc">Easy on the eyes in low light</string>
     <string name="theme_pure_black_desc">Deep black background for OLED screens</string>
+
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="pure_black_theme">Pure Black</string>
@@ -52,12 +53,11 @@
     <string name="auto_start">Auto Start</string>
     <string name="launch_on_device_boot">Launch on device boot</string>
     <string name="about">About</string>
-    <string name="about_app_title">Net Speed Indicator</string>
-    <string name="about_app_desc">App information, version, and developer.</string>
+
     <string name="about_app_tagline">Real-time internet speed monitoring</string>
-    <string name="github_source">GitHub Source</string>
+
     <string name="github_source_desc">View the source code on GitHub</string>
-    <string name="version_format">Version %1$s</string>
+
     <string name="made_with_prefix">Made with</string>
     <string name="made_with_suffix">by Sipun</string>
     <string name="seven_days">7 Days</string>
@@ -72,7 +72,7 @@
     <string name="update_available">Update available</string>
     <string name="update_downloaded">Update downloaded</string>
     <string name="update_version_available">Net Speed Indicator %1$s is available</string>
-    <string name="version">Version</string>
+
     <string name="download_size">Download size</string>
     <string name="whats_new">What\'s new</string>
     <string name="download_update">Download</string>
@@ -80,7 +80,7 @@
     <string name="update_download_failed">Update download failed. Please try again.</string>
     <string name="install_update">Install</string>
     <string name="later">Later</string>
-    <string name="update_download_started">Update download started</string>
+
     <string name="update_file_missing">The downloaded update file is no longer available.</string>
     <string name="allow_install_updates">Allow SpeedIndicator to install updates, then try again.</string>
     <string name="update_install_failed">Could not open the update installer.</string>
@@ -116,20 +116,10 @@
     <string name="apply_gradient">Apply gradient</string>
     <string name="cancel">Cancel</string>
     <string name="edit">Edit</string>
-    <string name="choose_accent_color">Choose Accent Color</string>
-    <string name="choose_accent_color_desc">Choose a preset accent color</string>
+
     <string name="dynamic_color">Dynamic color</string>
     <string name="dynamic_color_desc">Use colors from your wallpaper</string>
-    <string name="accent_blue">Blue</string>
-    <string name="accent_blue_desc">Default blue</string>
-    <string name="accent_emerald">Green</string>
-    <string name="accent_emerald_desc">Green accent</string>
-    <string name="accent_violet">Purple</string>
-    <string name="accent_violet_desc">Purple accent</string>
-    <string name="accent_amber">Orange</string>
-    <string name="accent_amber_desc">Orange accent</string>
-    <string name="accent_rose">Pink</string>
-    <string name="accent_rose_desc">Pink accent</string>
+
     <string name="onboarding_title">Welcome to Net Speed Indicator</string>
     <string name="onboarding_subtitle">Keep track of your internet speed and data usage in one place.</string>
     <string name="onboarding_speed_title">Real-time speed</string>
@@ -139,7 +129,7 @@
     <string name="onboarding_private_title">Private by design</string>
     <string name="onboarding_private_desc">Your usage data stays on your device.</string>
     <string name="onboarding_get_started">Get started</string>
-    <string name="app_update_subtitle">Net Speed Indicator %1$s is ready to install</string>
+
     <string name="usage_access_restricted_title">Allow Restricted Settings</string>
     <string name="usage_access_restricted_desc">On Android 13+, Usage Access is locked for sideloaded APKs until you allow restricted settings:\n\n1. Tap Usage Access below and tap the greyed-out toggle once.\n2. Tap App Info below, open the ⋮ menu in the top-right, and tap Allow restricted settings.\n3. Return to Usage Access and turn it on.</string>
     <string name="open_usage_access">Usage Access</string>

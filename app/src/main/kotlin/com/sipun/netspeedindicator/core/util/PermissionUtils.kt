@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import androidx.core.net.toUri
 
 /**
  * Utility functions for permission handling
@@ -52,7 +53,7 @@ object PermissionUtils {
      */
     fun openUsageAccessSettings(context: Context) {
         val appSettingsIntent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
-            data = Uri.parse("package:${context.packageName}")
+            data = "package:${context.packageName}".toUri()
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         try {

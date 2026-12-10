@@ -387,18 +387,18 @@ fun TableHeader() {
             .padding(vertical = 7.dp, horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HeaderCell("DATE", modifier = Modifier.weight(1f))
-        HeaderCell("MOBILE", Icons.Default.SignalCellularAlt, Modifier.weight(1f))
-        HeaderCell("WIFI", Icons.Default.Wifi, Modifier.weight(1f))
-        HeaderCell("TOTAL", Icons.Outlined.DonutLarge, Modifier.weight(1f))
+        HeaderCell("DATE", Modifier.weight(1f))
+        HeaderCell("MOBILE", Modifier.weight(1f), Icons.Default.SignalCellularAlt)
+        HeaderCell("WIFI", Modifier.weight(1f), Icons.Default.Wifi)
+        HeaderCell("TOTAL", Modifier.weight(1f), Icons.Outlined.DonutLarge)
     }
 }
 
 @Composable
 private fun HeaderCell(
     text: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     Row(
         modifier,

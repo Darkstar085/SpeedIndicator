@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -367,7 +368,7 @@ internal fun CustomColorSelector(
     val hsv = remember(color) {
         FloatArray(3).also { android.graphics.Color.colorToHSV(color.toArgb(), it) }
     }
-    var hue by remember(color) { mutableStateOf(hsv[0]) }
+    var hue by remember(color) { mutableFloatStateOf(hsv[0]) }
     var showCustomGradientEditor by remember { mutableStateOf(false) }
     val startHsv = remember(customGradientStart) {
         FloatArray(3).also { android.graphics.Color.colorToHSV(customGradientStart, it) }
@@ -376,10 +377,10 @@ internal fun CustomColorSelector(
         FloatArray(3).also { android.graphics.Color.colorToHSV(customGradientEnd, it) }
     }
     var customStartHue by remember(showCustomGradientEditor, customGradientStart) {
-        mutableStateOf(startHsv[0])
+        mutableFloatStateOf(startHsv[0])
     }
     var customEndHue by remember(showCustomGradientEditor, customGradientEnd) {
-        mutableStateOf(endHsv[0])
+        mutableFloatStateOf(endHsv[0])
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {

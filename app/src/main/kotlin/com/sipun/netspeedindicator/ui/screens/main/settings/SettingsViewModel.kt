@@ -133,8 +133,7 @@ class SettingsViewModel @Inject constructor(
 
     private fun checkPermissions() {
         _hasUsagePermission.value = PermissionUtils.hasUsageStatsPermission(context)
-        _canInstallUnknownApps.value =
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+        _canInstallUnknownApps.value = context.packageManager.canRequestPackageInstalls()
         _isBatteryOptimizationDisabled.value = checkBatteryOptimization()
         _isAutoStartAvailable.value =
             AutoStartPermissionUtils.isAutoStartPermissionAvailable(context)
@@ -146,7 +145,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun requestInstallUnknownApps() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         try {
             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
                 data = "package:${context.packageName}".toUri()

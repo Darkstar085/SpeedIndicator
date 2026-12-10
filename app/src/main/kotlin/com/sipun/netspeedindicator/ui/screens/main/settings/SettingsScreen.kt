@@ -270,10 +270,10 @@ private fun SettingsScreenContent(
         if (showThemeDialog) {
             val selectedThemeIndex = if (uiState.pureBlackTheme && uiState.appTheme == 2) 3 else uiState.appTheme
             val themeOptions = listOf(
-                0 to stringResource(R.string.system),
-                1 to stringResource(R.string.light),
-                2 to stringResource(R.string.dark),
-                3 to stringResource(R.string.pure_black_theme)
+                Triple(0, stringResource(R.string.system), stringResource(R.string.theme_system_desc)),
+                Triple(1, stringResource(R.string.light), stringResource(R.string.theme_light_desc)),
+                Triple(2, stringResource(R.string.dark), stringResource(R.string.theme_dark_desc)),
+                Triple(3, stringResource(R.string.pure_black_theme), stringResource(R.string.theme_pure_black_desc))
             )
             AppDialogTheme {
                 AlertDialog(
@@ -281,7 +281,7 @@ private fun SettingsScreenContent(
                     title = { Text(stringResource(R.string.choose_app_theme), fontWeight = FontWeight.Bold) },
                     text = {
                         Column {
-                            themeOptions.forEach { (value, label) ->
+                            themeOptions.forEach { (value, label, desc) ->
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
@@ -299,7 +299,23 @@ private fun SettingsScreenContent(
                                             showThemeDialog = false
                                         }
                                     )
-                                    Text(label, modifier = Modifier.padding(start = 8.dp))
+                                    Column(
+                                        Modifier
+                                            .padding(start = 12.dp)
+                                            .weight(1f)
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 16.sp,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = desc,
+                                            fontSize = 13.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }

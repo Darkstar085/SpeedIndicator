@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.graphics.drawable.toBitmap
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.lifecycleScope
@@ -282,11 +283,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestBatteryOptimization() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            requestUsageAccess()
-            return
-        }
-
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
         if (powerManager.isIgnoringBatteryOptimizations(packageName)) {
             requestUsageAccess()
@@ -294,7 +290,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val requestIntent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-            data = Uri.parse("package:$packageName")
+            data = "package:$packageName".toUri()
         }
         waitingForBatteryOptimizationSettings = true
         try {
