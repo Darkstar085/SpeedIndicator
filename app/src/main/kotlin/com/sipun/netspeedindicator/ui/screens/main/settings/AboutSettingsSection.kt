@@ -56,9 +56,9 @@ internal fun AboutSettingsSection(
 ) {
     val context = LocalContext.current
     val openUrl: (String) -> Unit = { url ->
-        runCatching {
+        try {
             context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        }
+        } catch (_: Exception) {}
     }
 
     AppCard(Modifier.fillMaxWidth()) {
@@ -187,9 +187,9 @@ internal fun SupportBottomSheet(
     val context = LocalContext.current
     val openUrl: (String) -> Unit = { url ->
         onDismiss()
-        runCatching {
+        try {
             context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        }
+        } catch (_: Exception) {}
     }
 
     GlassBottomSheet(visible = visible, onDismissRequest = onDismiss) {

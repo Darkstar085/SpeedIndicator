@@ -1,5 +1,6 @@
 package com.sipun.netspeedindicator.ui.screens.main.settings
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -158,6 +159,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    @SuppressLint("BatteryLife")
     private fun requestDisableBatteryOptimization() {
         try {
             val intent = Intent().apply {

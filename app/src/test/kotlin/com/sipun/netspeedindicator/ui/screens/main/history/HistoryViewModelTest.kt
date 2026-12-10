@@ -5,6 +5,7 @@ import com.sipun.netspeedindicator.core.state.TrafficStateManager
 import com.sipun.netspeedindicator.domain.model.UsageInfo
 import com.sipun.netspeedindicator.domain.usecase.FakeUsageRepository
 import com.sipun.netspeedindicator.domain.usecase.GetMonthlyUsageUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,6 +19,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class HistoryViewModelTest {
     @get:Rule

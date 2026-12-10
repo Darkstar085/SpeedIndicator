@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -13,13 +14,15 @@ class NetworkMonitor @Inject constructor(
 ) {
     companion object {
         private const val TAG = "NetworkMonitor"
-        private val MONITORED_TRANSPORTS = intArrayOf(
-            NetworkCapabilities.TRANSPORT_WIFI,
-            NetworkCapabilities.TRANSPORT_CELLULAR,
-            NetworkCapabilities.TRANSPORT_ETHERNET,
-            NetworkCapabilities.TRANSPORT_BLUETOOTH,
-            NetworkCapabilities.TRANSPORT_USB
-        )
+        private val MONITORED_TRANSPORTS = buildList {
+            add(NetworkCapabilities.TRANSPORT_WIFI)
+            add(NetworkCapabilities.TRANSPORT_CELLULAR)
+            add(NetworkCapabilities.TRANSPORT_ETHERNET)
+            add(NetworkCapabilities.TRANSPORT_BLUETOOTH)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(NetworkCapabilities.TRANSPORT_USB)
+            }
+        }.toIntArray()
     }
 
     private val connectivityManager =

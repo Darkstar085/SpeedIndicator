@@ -10,7 +10,9 @@ import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
 class NetSpeedApplication : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().build()
+        get() = Configuration.Builder()
+            .setJobSchedulerJobIdRange(10_000, 20_000)
+            .build()
 
     override fun onCreate() {
         super.onCreate()

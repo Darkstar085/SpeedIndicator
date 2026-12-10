@@ -18,7 +18,11 @@ val signingProperties = Properties().apply {
 
 android {
     namespace = "com.sipun.netspeedindicator"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.sipun.netspeedindicator"
@@ -110,7 +114,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation("io.github.itshedimisawi:vitro:0.1.0")
+    implementation(libs.vitro)
     implementation(libs.lottie.compose)
 
     // Hilt

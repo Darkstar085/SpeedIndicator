@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 
 object NetworkMonitorScheduler {
     private const val JOB_ID = 1001
@@ -19,7 +20,11 @@ object NetworkMonitorScheduler {
             .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
             .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
             .addTransportType(NetworkCapabilities.TRANSPORT_BLUETOOTH)
-            .addTransportType(NetworkCapabilities.TRANSPORT_USB)
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    addTransportType(NetworkCapabilities.TRANSPORT_USB)
+                }
+            }
             .build()
 
     fun schedule(context: Context) {

@@ -108,6 +108,7 @@ class NotificationHelperTest {
             speedUnit = "MB/s"
         )
 
+        @Suppress("DEPRECATION")
         assertEquals(NotificationCompat.PRIORITY_HIGH, notification.priority)
     }
 

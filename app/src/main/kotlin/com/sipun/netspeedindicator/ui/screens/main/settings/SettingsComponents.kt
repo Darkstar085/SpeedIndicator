@@ -29,11 +29,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -580,6 +582,12 @@ private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
     val hueColors = remember {
         (0..360 step 30).map { Color.hsv(it.toFloat(), 0.78f, 0.92f) }
     }
+    val sliderState = remember {
+        SliderState(value = value, trackRange = 0f..360f)
+    }
+    LaunchedEffect(value) {
+        if (sliderState.value != value) sliderState.value = value
+    }
     Box(
         Modifier.fillMaxWidth().height(44.dp).padding(top = 8.dp),
         contentAlignment = Alignment.Center
@@ -589,9 +597,11 @@ private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
                 .background(Brush.horizontalGradient(hueColors))
         )
         Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = 0f..360f,
+            state = sliderState,
+            onValueChange = {
+                sliderState.value = it
+                onValueChange(it)
+            },
             colors = SliderDefaults.colors(
                 thumbColor = Color.White,
                 activeTrackColor = Color.Transparent,
