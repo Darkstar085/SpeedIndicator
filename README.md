@@ -22,18 +22,18 @@
 ## ✨ Features
 
 - ⚡ Real-time download and upload speed monitoring
-- 📊 Live speed waveform with peak speed and session duration
+- 📊 Live speed waveform with peak speed, session duration, and daily reset countdown
 - 📶 Separate Wi-Fi and mobile data usage tracking
-- 📱 Per-app network data usage with Wi-Fi and mobile breakdowns
-- 📅 Daily, monthly, and historical usage logs
-- 🎨 System, light, and dark themes with dynamic color support
-- 🔔 Persistent live speed notification with promoted ongoing placement request
+- 📱 Per-app network data usage with search, sorting, and Wi-Fi/mobile breakdowns
+- 📅 Historical usage logs across 7-day, monthly, and 3-month views
+- 🎨 System, light, dark, and Pure Black OLED themes with dynamic color, preset accents, and custom solid/gradient colors
+- 🔔 Persistent live speed status bar indicator with optional upload speed and lock-screen visibility controls
 - 🔄 Automatic service recovery after process recreation and periodic six-hour recovery checks
 - ♻️ Automatic retry when the live speed stream encounters an error
-- 🔒 Usage Access and Battery Optimization controls
-- ⬇️ In-app update download and installation
-- 🚀 Foreground service with automatic startup after reboot
-- 📱 Modern Jetpack Compose and Material 3 UI
+- 🔒 Usage Access, Battery Optimization, and OEM Auto-Start permission controls
+- ⬇️ Background update checks with SHA-256 verified APK downloads and in-app installation
+- 🚀 Foreground service with automatic startup after device boot
+- 📱 Modern Jetpack Compose and Material 3 UI with auto-hiding floating navigation bar
 
 ## 🖼️ Screenshots
 
@@ -48,18 +48,18 @@
 
 ## 🧰 Tech Stack
 
-| Area                    | Technology                                                                                         |
-|-------------------------|----------------------------------------------------------------------------------------------------|
-| Language                | Kotlin 2.4.10, Java 17                                                                             |
-| Android                 | Min API 28, compile / target API 37                                                                |
-| Build                   | Gradle 9.7.1, Android Gradle Plugin 9.3.0, KSP 2.3.10                                              |
-| UI                      | Jetpack Compose (BOM 2026.06.01), Material 3, Navigation Compose 2.9.8                             |
-| Dependency injection    | Hilt 2.60.1                                                                                        |
-| Local storage           | Room 2.8.4, Preferences DataStore 1.2.1                                                            |
-| Async & background work | Kotlin Coroutines / Flow, WorkManager 2.11.2, Android JobScheduler                                 |
-| Serialization           | Kotlinx Serialization 1.11.0                                                                       |
-| UI libraries            | Lottie Compose 6.7.1, Vitro 0.1.0                                                                  |
-| Testing                 | JUnit 4.13.2, Robolectric 4.14.1, Coroutines Test 1.10.2, AndroidX Test Core 1.6.1, Espresso 3.7.0 |
+| Area                    | Technology                                                                                       |
+|-------------------------|--------------------------------------------------------------------------------------------------|
+| Language                | Kotlin 2.4.21, Java 17                                                                           |
+| Android                 | Min API 28, compile / target API 37                                                              |
+| Build                   | Gradle 9.9.1, Android Gradle Plugin 9.5.1, KSP 2.3.14                                            |
+| UI                      | Jetpack Compose (BOM 2026.09.00), Material 3, Navigation Compose 2.10.2                          |
+| Dependency injection    | Hilt 2.60.1                                                                                      |
+| Local storage           | Room 2.8.5, Preferences DataStore 1.3.0                                                          |
+| Async & background work | Kotlin Coroutines / Flow, WorkManager 2.12.0, Android JobScheduler                               |
+| Serialization           | Kotlinx Serialization 1.13.0                                                                     |
+| UI libraries            | Lottie Compose 6.7.1, Vitro 0.1.0                                                                |
+| Testing                 | JUnit 4.13.2, Robolectric 4.18, Coroutines Test 1.11.0, AndroidX Test Core 1.6.1, Espresso 3.7.0 |
 
 ## 🗂️ Project Structure
 
@@ -70,7 +70,7 @@ data, domain, and UI packages.
 .
 ├── .github/
 │   ├── assets/                         # README banner and screenshots
-│   ├── badges/                         # Generated APK download badge data
+│   ├── badges/                         # Generated Kotlin and APK download badge data
 │   ├── scripts/                        # Build, release, badge, and cleanup scripts
 │   └── workflows/                      # Debug, release, badge, and cleanup workflows
 ├── app/
