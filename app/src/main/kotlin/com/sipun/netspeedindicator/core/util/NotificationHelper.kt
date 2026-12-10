@@ -98,7 +98,6 @@ object NotificationHelper {
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setRequestPromotedOngoing(true)
-            .setShortCriticalText("${speedValue ?: "0"}${speedUnit ?: "KB/s"}".take(7))
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
 
         val icon = createStatusIcon(

@@ -6,6 +6,7 @@ import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -126,6 +127,24 @@ class NotificationHelperTest {
         )
 
         assertNotNull(notification.smallIcon)
+    }
+
+    @Test
+    fun `buildNotification omits shortCriticalText so live update chip does not duplicate speed`() {
+        NotificationHelper.createNotificationChannel(context)
+
+        val notification = NotificationHelper.buildNotification(
+            context = context,
+            downloadSpeed = "1.5 MB/s",
+            uploadSpeed = null,
+            totalSpeed = "1.5 MB/s",
+            mobileUsage = "100 MB",
+            wifiUsage = "1.5 GB",
+            speedValue = "1.5",
+            speedUnit = "MB/s"
+        )
+
+        assertNull(NotificationCompat.getShortCriticalText(notification))
     }
 
 }
