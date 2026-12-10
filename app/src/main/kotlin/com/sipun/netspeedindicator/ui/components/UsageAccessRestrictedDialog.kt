@@ -60,18 +60,12 @@ fun UsageAccessRestrictedDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         AppDialogTheme {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
-                    .wrapContentHeight()
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                        RoundedCornerShape(28.dp)
-                    ),
+                    .wrapContentHeight(),
                 shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
+                backdrop = null
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Box(
@@ -148,12 +142,10 @@ fun UsageAccessRestrictedDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedButton(
+                            GlassOutlinedButton(
                                 onClick = onOpenUsageAccess,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(46.dp),
-                                shape = CircleShape
+                                modifier = Modifier.weight(1f),
+                                backdrop = null
                             ) {
                                 Text(
                                     text = stringResource(R.string.open_usage_access),
@@ -161,16 +153,10 @@ fun UsageAccessRestrictedDialog(
                                     maxLines = 1
                                 )
                             }
-                            Button(
+                            GlassButton(
                                 onClick = onOpenAppInfo,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(46.dp),
-                                shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                )
+                                modifier = Modifier.weight(1f),
+                                backdrop = null
                             ) {
                                 Text(
                                     text = stringResource(R.string.open_app_info),

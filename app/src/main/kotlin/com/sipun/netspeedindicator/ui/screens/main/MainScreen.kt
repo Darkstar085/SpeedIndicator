@@ -1,5 +1,6 @@
 package com.sipun.netspeedindicator.ui.screens.main
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,11 +19,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.sipun.netspeedindicator.ui.components.AppBottomNavigation
+import com.sipun.netspeedindicator.ui.components.LocalGlassBackdrop
 import com.sipun.netspeedindicator.ui.navigation.MainRoute
 import com.sipun.netspeedindicator.ui.screens.main.appusage.AppDataUsageScreen
 import com.sipun.netspeedindicator.ui.screens.main.history.HistoryScreen
@@ -31,6 +34,8 @@ import com.sipun.netspeedindicator.ui.screens.main.settings.SettingsScreen
 import com.sipun.netspeedindicator.ui.util.LocalBottomBarVisible
 import com.sipun.netspeedindicator.ui.util.LocalNavController
 import com.sipun.netspeedindicator.ui.util.appNavComposable
+import com.sipun.netspeedindicator.ui.util.getTabEnterTransition
+import com.sipun.netspeedindicator.ui.util.getTabExitTransition
 import io.github.itshedimisawi.vitro.glassBackdrop
 import io.github.itshedimisawi.vitro.rememberGlassBackdrop
 
@@ -44,14 +49,18 @@ fun MainScreenContent(navController: NavHostController) {
     val backdrop = rememberGlassBackdrop()
     val bottomBarVisible = remember { mutableStateOf(true) }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val destinationId = navBackStackEntry?.destination?.id
+    val destination = navBackStackEntry?.destination
+    val destinationId = destination?.id
+    val isOnHome = destination == null || destination.hasRoute<MainRoute.Home>()
 
-    // Tapping a tab always reveals the bar again.
-    LaunchedEffect(destinationId) { bottomBarVisible.value = true }
+    LaunchedEffect(destinationId) {
+        bottomBarVisible.value = true
+    }
 
     CompositionLocalProvider(
         LocalBottomBarVisible provides bottomBarVisible,
-        LocalNavController provides navController
+        LocalNavController provides navController,
+        LocalGlassBackdrop provides backdrop
     ) {
         Box(
             modifier = Modifier
@@ -65,6 +74,9 @@ fun MainScreenContent(navController: NavHostController) {
                     .glassBackdrop(backdrop),
                 navController = navController
             )
+            BackHandler(enabled = !isOnHome) {
+                navController.popBackStack()
+            }
             AnimatedVisibility(
                 visible = bottomBarVisible.value,
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -87,9 +99,31 @@ private fun MainNavHost(modifier: Modifier, navController: NavHostController) {
         navController = navController,
         startDestination = MainRoute.Home
     ) {
-        appNavComposable<MainRoute.Home> { HomeScreen() }
-        appNavComposable<MainRoute.History> { HistoryScreen() }
-        appNavComposable<MainRoute.AppDataUsage> { AppDataUsageScreen() }
-        appNavComposable<MainRoute.Settings> { SettingsScreen() }
+        val tabEnter = getTabEnterTransition()
+        val tabExit = getTabExitTransition()
+        appNavComposable<MainRoute.Home>(
+            enterTransition = tabEnter,
+            exitTransition = tabExit,
+            popEnterTransition = tabEnter,
+            popExitTransition = tabExit
+        ) { HomeScreen() }
+        appNavComposable<MainRoute.History>(
+            enterTransition = tabEnter,
+            exitTransition = tabExit,
+            popEnterTransition = tabEnter,
+            popExitTransition = tabExit
+        ) { HistoryScreen() }
+        appNavComposable<MainRoute.AppDataUsage>(
+            enterTransition = tabEnter,
+            exitTransition = tabExit,
+            popEnterTransition = tabEnter,
+            popExitTransition = tabExit
+        ) { AppDataUsageScreen() }
+        appNavComposable<MainRoute.Settings>(
+            enterTransition = tabEnter,
+            exitTransition = tabExit,
+            popEnterTransition = tabEnter,
+            popExitTransition = tabExit
+        ) { SettingsScreen() }
     }
 }

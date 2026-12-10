@@ -1,24 +1,33 @@
 package com.sipun.netspeedindicator.ui.screens.main.settings
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,20 +37,16 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,12 +73,16 @@ import com.sipun.netspeedindicator.core.update.UpdateManager
 import com.sipun.netspeedindicator.core.util.PermissionUtils
 import com.sipun.netspeedindicator.ui.components.AppCard
 import com.sipun.netspeedindicator.ui.components.AppTopBar
+import com.sipun.netspeedindicator.ui.components.GlassButton
+import com.sipun.netspeedindicator.ui.components.GlassDialog
+import com.sipun.netspeedindicator.ui.components.LocalGlassBackdrop
 import com.sipun.netspeedindicator.ui.components.UpdateFlowDialog
 import com.sipun.netspeedindicator.ui.components.UsageAccessRestrictedDialog
 import com.sipun.netspeedindicator.ui.theme.AppDialogTheme
 import com.sipun.netspeedindicator.ui.theme.dimens
 import com.sipun.netspeedindicator.ui.util.AutoHideBottomBarEffect
 import com.sipun.netspeedindicator.ui.util.LocalBottomBarVisible
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -97,7 +107,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun SettingsScreenContent(
+internal fun SettingsScreenContent(
     uiState: SettingsUiState,
     onEvent: (SettingsUiEvent) -> Unit = {}
 ) {
@@ -125,72 +135,92 @@ private fun SettingsScreenContent(
             .asImageBitmap()
     }
 
-    BackHandler(enabled = selectedCategory != null) {
-        selectedCategoryName = null
+    var backGestureProgress by remember { mutableFloatStateOf(0f) }
+    var isSwipingFromLeft by remember { mutableStateOf(true) }
+
+    PredictiveBackHandler(enabled = selectedCategory != null) { progress ->
+        try {
+            progress.collect { backEvent ->
+                backGestureProgress = backEvent.progress
+                isSwipingFromLeft = backEvent.swipeEdge == BackEventCompat.EDGE_LEFT
+            }
+            selectedCategoryName = null
+        } catch (_: CancellationException) {
+            backGestureProgress = 0f
+        }
     }
 
     val bottomBarVisible = LocalBottomBarVisible.current
     LaunchedEffect(selectedCategory) {
         bottomBarVisible.value = selectedCategory == null
+        if (selectedCategory == null) backGestureProgress = 0f
     }
     DisposableEffect(Unit) {
         onDispose { bottomBarVisible.value = true }
     }
 
-    val topTitle = when (selectedCategory) {
-        null -> stringResource(R.string.settings)
-        SettingsCategory.APPEARANCE -> stringResource(R.string.appearance)
-        SettingsCategory.DISPLAY -> stringResource(R.string.display)
-        SettingsCategory.PERMISSIONS -> stringResource(R.string.system)
-        SettingsCategory.ABOUT -> stringResource(R.string.about)
-    }
-    val topSubtitle = if (selectedCategory == null) {
-        stringResource(R.string.preferences_and_customization)
-    } else {
-        ""
-    }
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = topTitle,
-                subTitle = topSubtitle,
-                showTrailingIcon = false,
-                onBackClick = selectedCategory?.let { { selectedCategoryName = null } }
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         AnimatedContent(
             targetState = selectedCategory,
             transitionSpec = {
                 if (targetState != null) {
-                    (fadeIn() + slideInHorizontally { it / 6 }) togetherWith
-                        (fadeOut() + slideOutHorizontally { -it / 6 })
+                    (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 6 }) togetherWith
+                        (fadeOut(tween(180, easing = FastOutLinearInEasing)) +
+                            slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 10 })
                 } else {
-                    (fadeIn() + slideInHorizontally { -it / 6 }) togetherWith
-                        (fadeOut() + slideOutHorizontally { it / 6 })
+                    (fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 10 }) togetherWith
+                        (fadeOut(tween(180, easing = FastOutLinearInEasing)) +
+                            slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 6 })
                 }
             },
             label = "settings_category",
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
+                .graphicsLayer {
+                    if (selectedCategory != null && backGestureProgress > 0f) {
+                        translationX = (if (isSwipingFromLeft) 1f else -1f) * backGestureProgress * 64f
+                        alpha = 1f - (backGestureProgress * 0.25f)
+                    }
+                }
         ) { category ->
+            val topTitle = when (category) {
+                null -> stringResource(R.string.settings)
+                SettingsCategory.APPEARANCE -> stringResource(R.string.appearance)
+                SettingsCategory.DISPLAY -> stringResource(R.string.display)
+                SettingsCategory.PERMISSIONS -> stringResource(R.string.system)
+                SettingsCategory.ABOUT -> stringResource(R.string.about)
+            }
+            val topSubtitle = if (category == null) {
+                stringResource(R.string.preferences_and_customization)
+            } else {
+                ""
+            }
             val scrollState = rememberScrollState()
             if (category == null) {
                 AutoHideBottomBarEffect(scrollState)
             }
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = dimens.horizontalPadding)
-                    .padding(bottom = dimens.verticalPadding + navBarBottom),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                AppTopBar(
+                    title = topTitle,
+                    subTitle = topSubtitle,
+                    showTrailingIcon = false,
+                    onBackClick = category?.let { { selectedCategoryName = null } }
+                )
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = dimens.horizontalPadding)
+                        .padding(bottom = dimens.verticalPadding + navBarBottom),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                 when (category) {
                     null -> {
                         AppCard(Modifier.fillMaxWidth()) {
@@ -265,140 +295,85 @@ private fun SettingsScreenContent(
                     )
                 }
             }
+            }
         }
 
-        if (showThemeDialog) {
-            val selectedThemeIndex = if (uiState.pureBlackTheme && uiState.appTheme == 2) 3 else uiState.appTheme
-            val themeOptions = listOf(
-                Triple(0, stringResource(R.string.system), stringResource(R.string.theme_system_desc)),
-                Triple(1, stringResource(R.string.light), stringResource(R.string.theme_light_desc)),
-                Triple(2, stringResource(R.string.dark), stringResource(R.string.theme_dark_desc)),
-                Triple(3, stringResource(R.string.pure_black_theme), stringResource(R.string.theme_pure_black_desc))
-            )
-            AppDialogTheme {
-                AlertDialog(
-                    onDismissRequest = { showThemeDialog = false },
-                    title = { Text(stringResource(R.string.choose_app_theme), fontWeight = FontWeight.Bold) },
-                    text = {
-                        Column {
-                            themeOptions.forEach { (value, label, desc) ->
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            onEvent(SettingsUiEvent.OnThemeSelected(value))
-                                            showThemeDialog = false
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    RadioButton(
-                                        selected = selectedThemeIndex == value,
-                                        onClick = {
-                                            onEvent(SettingsUiEvent.OnThemeSelected(value))
-                                            showThemeDialog = false
-                                        }
-                                    )
-                                    Column(
-                                        Modifier
-                                            .padding(start = 12.dp)
-                                            .weight(1f)
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            fontWeight = FontWeight.Medium,
-                                            fontSize = 16.sp,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = desc,
-                                            fontSize = 13.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showThemeDialog = false }) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                    },
-                    shape = RoundedCornerShape(24.dp)
+        val selectedThemeIndex = if (uiState.pureBlackTheme && uiState.appTheme == 2) 3 else uiState.appTheme
+        ThemePickerBottomSheet(
+            visible = showThemeDialog,
+            selectedThemeIndex = selectedThemeIndex,
+            onSelectTheme = { value ->
+                onEvent(SettingsUiEvent.OnThemeSelected(value))
+            },
+            onDismiss = { showThemeDialog = false }
+        )
+
+        SupportBottomSheet(
+            visible = showSupportSheet,
+            onDismiss = { showSupportSheet = false }
+        )
+
+        GlassDialog(
+            visible = showNoUpdateDialog,
+            onDismissRequest = { showNoUpdateDialog = false }
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(40.dp)
+                )
+                Text(
+                    text = stringResource(R.string.no_update_available_title),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.no_update_available_message, versionName),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                GlassButton(
+                    onClick = { showNoUpdateDialog = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.ok), fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        manualUpdate?.let { update ->
+            CompositionLocalProvider(LocalGlassBackdrop provides null) {
+                UpdateFlowDialog(
+                    update = update,
+                    appIcon = appIcon,
+                    onDismiss = { manualUpdate = null }
                 )
             }
         }
 
-        if (showSupportSheet) {
-            SupportBottomSheet(onDismiss = { showSupportSheet = false })
-        }
-
-        if (showNoUpdateDialog) {
-            AlertDialog(
-                onDismissRequest = { showNoUpdateDialog = false },
-                icon = {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(40.dp)
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(R.string.no_update_available_title),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(R.string.no_update_available_message, versionName),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = { showNoUpdateDialog = false },
-                        shape = RoundedCornerShape(13.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Text(stringResource(R.string.ok), fontWeight = FontWeight.SemiBold)
-                    }
-                },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
-            )
-        }
-
-        manualUpdate?.let { update ->
-            UpdateFlowDialog(
-                update = update,
-                appIcon = appIcon,
-                onDismiss = { manualUpdate = null }
-            )
-        }
-
         if (showRestrictedDialog) {
-            UsageAccessRestrictedDialog(
-                onOpenUsageAccess = {
-                    showRestrictedDialog = false
-                    onEvent(SettingsUiEvent.OnRequestUsagePermission)
-                },
-                onOpenAppInfo = {
-                    showRestrictedDialog = false
-                    PermissionUtils.openAppInfoSettings(context)
-                },
-                onDismiss = { showRestrictedDialog = false }
-            )
+            CompositionLocalProvider(LocalGlassBackdrop provides null) {
+                UsageAccessRestrictedDialog(
+                    onOpenUsageAccess = {
+                        showRestrictedDialog = false
+                        onEvent(SettingsUiEvent.OnRequestUsagePermission)
+                    },
+                    onOpenAppInfo = {
+                        showRestrictedDialog = false
+                        PermissionUtils.openAppInfoSettings(context)
+                    },
+                    onDismiss = { showRestrictedDialog = false }
+                )
+            }
         }
     }
 }

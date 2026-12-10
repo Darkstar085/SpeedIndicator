@@ -51,7 +51,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.ui.navigation.MainRoute
 import com.sipun.netspeedindicator.ui.theme.LocalAccentContainerBrush
-import io.github.itshedimisawi.vitro.Glass
 import io.github.itshedimisawi.vitro.GlassBackdrop
 import io.github.itshedimisawi.vitro.glassEffect
 
@@ -71,51 +70,13 @@ fun AppBottomNavigation(
     val currentDestination = navBackStackEntry?.destination
 
     val isDark = MaterialTheme.colorScheme.surface.red < 0.5f
-    val glassConfig = if (isDark) {
-        Glass.Regular.copy(
-            blurRadius = 26.dp,
-            refractionHeight = 18.dp,
-            refractionAmount = 34.dp,
-            brightness = 0.16f,
-            highlightIntensity = 1.55f
-        ).interactive()
-    } else {
-        Glass.Regular.copy(
-            blurRadius = 26.dp,
-            refractionHeight = 18.dp,
-            refractionAmount = 30.dp,
-            brightness = 0.30f,
-            highlightIntensity = 1.45f
-        ).interactive()
-    }
-
+    val glassConfig = appGlassConfig(isDark = isDark, interactive = true)
     val pillColor = if (isDark) {
         MaterialTheme.colorScheme.surface.copy(alpha = 0.40f)
     } else {
         MaterialTheme.colorScheme.surface.copy(alpha = 0.52f)
     }
-
-    val borderStroke = if (isDark) {
-        BorderStroke(
-            width = 1.3.dp,
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.42f),
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.10f)
-                )
-            )
-        )
-    } else {
-        BorderStroke(
-            width = 1.3.dp,
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.98f),
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f)
-                )
-            )
-        )
-    }
+    val borderStroke = glassBorderStroke(isDark)
 
     Box(
         modifier

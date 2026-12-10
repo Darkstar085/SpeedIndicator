@@ -11,19 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +38,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.ui.components.AppCard
-import com.sipun.netspeedindicator.ui.theme.LocalAccentBrush
+import com.sipun.netspeedindicator.ui.components.GlassBottomSheet
+import com.sipun.netspeedindicator.ui.components.GlassButton
 
 private const val REPOSITORY_URL = "https://github.com/Darkstar085/SpeedIndicator"
 private const val TELEGRAM_URL = "https://t.me/Darkstar085"
@@ -112,18 +109,9 @@ internal fun AboutSettingsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(18.dp))
-            Button(
+            GlassButton(
                 onClick = onCheckUpdates,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(CircleShape)
-                    .background(LocalAccentBrush.current)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = stringResource(R.string.check_for_updates),
@@ -191,9 +179,11 @@ internal fun AboutSettingsSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SupportBottomSheet(onDismiss: () -> Unit) {
+internal fun SupportBottomSheet(
+    visible: Boolean,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val openUrl: (String) -> Unit = { url ->
         onDismiss()
@@ -202,16 +192,12 @@ internal fun SupportBottomSheet(onDismiss: () -> Unit) {
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
+    GlassBottomSheet(visible = visible, onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 28.dp)
+                .padding(top = 8.dp)
         ) {
             Text(
                 text = stringResource(R.string.support_sheet_title),

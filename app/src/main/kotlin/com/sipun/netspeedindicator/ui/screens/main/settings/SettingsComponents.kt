@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
@@ -60,6 +62,8 @@ import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.data.preferences.AccentGradient
 import com.sipun.netspeedindicator.data.preferences.AccentStyle
 import com.sipun.netspeedindicator.ui.components.AppCard
+import com.sipun.netspeedindicator.ui.components.GlassSurface
+import com.sipun.netspeedindicator.ui.theme.AppDialogTheme
 import com.sipun.netspeedindicator.ui.theme.LocalAccentBrush
 import com.sipun.netspeedindicator.ui.theme.LocalAccentContainerBrush
 import com.sipun.netspeedindicator.ui.theme.accentGradientColors
@@ -494,35 +498,52 @@ internal fun CustomColorSelector(
             if (showCustomGradientEditor) {
                 val startColor = Color.hsv(customStartHue, 0.85f, 0.95f)
                 val endColor = Color.hsv(customEndHue, 0.85f, 0.95f)
-                AlertDialog(
+                Dialog(
                     onDismissRequest = { showCustomGradientEditor = false },
-                    title = { Text(stringResource(R.string.custom_gradient)) },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(
-                                Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(Brush.horizontalGradient(listOf(startColor, endColor)))
-                            )
-                            Text(stringResource(R.string.start_color), style = MaterialTheme.typography.labelMedium)
-                            HueSlider(customStartHue) { customStartHue = it }
-                            Text(stringResource(R.string.end_color), style = MaterialTheme.typography.labelMedium)
-                            HueSlider(customEndHue) { customEndHue = it }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            onCustomGradientChange(startColor.toArgb(), endColor.toArgb())
-                            onGradientChange(AccentGradient.CUSTOM)
-                            onStyleChange(AccentStyle.GRADIENT)
-                            showCustomGradientEditor = false
-                        }) { Text(stringResource(R.string.apply_gradient)) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showCustomGradientEditor = false }) {
-                            Text(stringResource(R.string.cancel))
+                    properties = DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    AppDialogTheme {
+                        GlassSurface(
+                            modifier = Modifier.fillMaxWidth(0.88f),
+                            shape = RoundedCornerShape(28.dp),
+                            backdrop = null
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(22.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    stringResource(R.string.custom_gradient),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Box(
+                                    Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(14.dp))
+                                        .background(Brush.horizontalGradient(listOf(startColor, endColor)))
+                                )
+                                Text(stringResource(R.string.start_color), style = MaterialTheme.typography.labelMedium)
+                                HueSlider(customStartHue) { customStartHue = it }
+                                Text(stringResource(R.string.end_color), style = MaterialTheme.typography.labelMedium)
+                                HueSlider(customEndHue) { customEndHue = it }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { showCustomGradientEditor = false }) {
+                                        Text(stringResource(R.string.cancel))
+                                    }
+                                    TextButton(onClick = {
+                                        onCustomGradientChange(startColor.toArgb(), endColor.toArgb())
+                                        onGradientChange(AccentGradient.CUSTOM)
+                                        onStyleChange(AccentStyle.GRADIENT)
+                                        showCustomGradientEditor = false
+                                    }) { Text(stringResource(R.string.apply_gradient)) }
+                                }
+                            }
                         }
                     }
-                )
+                }
             }
         } else {
             Row(

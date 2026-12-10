@@ -73,21 +73,14 @@ fun UpdateDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         AppDialogTheme {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
-                    .wrapContentHeight()
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                        RoundedCornerShape(28.dp)
-                    ),
+                    .wrapContentHeight(),
                 shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
+                backdrop = null
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // Hero top banner with subtle primary glow and version-compare pill
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -175,7 +168,6 @@ fun UpdateDialog(
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // 2-column compact stat chips (Size & Released)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -283,12 +275,10 @@ fun UpdateDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedButton(
+                            GlassOutlinedButton(
                                 onClick = onDismiss,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(46.dp),
-                                shape = CircleShape
+                                modifier = Modifier.weight(1f),
+                                backdrop = null
                             ) {
                                 Text(
                                     stringResource(R.string.later),
@@ -296,17 +286,11 @@ fun UpdateDialog(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Button(
+                            GlassButton(
                                 onClick = if (isDownloaded) onInstall else onDownload,
                                 enabled = !isDownloading,
-                                modifier = Modifier
-                                    .weight(1.25f)
-                                    .height(46.dp),
-                                shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                )
+                                modifier = Modifier.weight(1.25f),
+                                backdrop = null
                             ) {
                                 Icon(
                                     Icons.Default.Download,
@@ -387,13 +371,12 @@ fun DownloadProgressDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         AppDialogTheme {
-            Surface(
+            GlassSurface(
             modifier = Modifier
                 .fillMaxWidth(0.88f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp
+            backdrop = null
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
