@@ -178,6 +178,7 @@ usage information. Some features require additional system access, which can be 
 **Settings** inside the app.
 
 - **Usage Access** — required for data usage tracking.
+  > **Note for sideloaded APKs (Android 13+):** If **Allow permission** is greyed out with *"Controlled by restricted setting"*, tap the disabled toggle once, then open **Settings → Apps → Net Speed Indicator → `⋮` → Allow restricted settings** and return to **Usage Access**. (On Samsung One UI, if `⋮` is hidden, check **Settings → Security and privacy → Auto Blocker**.)
 - **Battery Optimization** — can be disabled to improve continuous monitoring reliability.
 - **Install Unknown Apps** — required when installing updates downloaded directly by the app.
 

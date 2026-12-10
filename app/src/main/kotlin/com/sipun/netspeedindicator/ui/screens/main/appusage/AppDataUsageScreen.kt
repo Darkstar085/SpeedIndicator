@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.sipun.netspeedindicator.ui.components.UsageAccessRestrictedDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -362,6 +363,22 @@ private fun AppUsageSegmentedButton(
 
 @Composable
 private fun UsageAccessCard(context: android.content.Context, modifier: Modifier = Modifier) {
+    var showRestrictedDialog by remember { mutableStateOf(false) }
+
+    if (showRestrictedDialog) {
+        UsageAccessRestrictedDialog(
+            onOpenUsageAccess = {
+                showRestrictedDialog = false
+                PermissionUtils.openUsageAccessSettings(context)
+            },
+            onOpenAppInfo = {
+                showRestrictedDialog = false
+                PermissionUtils.openAppInfoSettings(context)
+            },
+            onDismiss = { showRestrictedDialog = false }
+        )
+    }
+
     AppCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(
@@ -380,7 +397,11 @@ private fun UsageAccessCard(context: android.content.Context, modifier: Modifier
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(onClick = {
-                PermissionUtils.openUsageAccessSettings(context)
+                if (PermissionUtils.isLikelyRestrictedSideload(context)) {
+                    showRestrictedDialog = true
+                } else {
+                    PermissionUtils.openUsageAccessSettings(context)
+                }
             }) {
                 Icon(Icons.Default.Settings, contentDescription = null)
                 Spacer(Modifier.size(8.dp))

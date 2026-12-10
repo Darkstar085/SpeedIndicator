@@ -43,6 +43,7 @@ import com.sipun.netspeedindicator.data.preferences.AccentGradient
 import com.sipun.netspeedindicator.data.preferences.AccentStyle
 import com.sipun.netspeedindicator.data.preferences.PreferenceManager
 import com.sipun.netspeedindicator.ui.components.UpdateFlowDialog
+import com.sipun.netspeedindicator.ui.components.UsageAccessRestrictedDialog
 import com.sipun.netspeedindicator.ui.navigation.AppNavigation
 import com.sipun.netspeedindicator.ui.navigation.ScreenRoute
 import com.sipun.netspeedindicator.ui.theme.NetSpeedIndicatorTheme
@@ -66,6 +67,7 @@ class MainActivity : ComponentActivity() {
     lateinit var networkMonitor: NetworkMonitor
 
     private val updateFlowRequested = MutableStateFlow<AppUpdate?>(null)
+    private val restrictedDialogRequested = MutableStateFlow(false)
     private var waitingForBatteryOptimizationSettings = false
     private var waitingForUsageAccessSettings = false
 
@@ -114,6 +116,7 @@ class MainActivity : ComponentActivity() {
             val customGradientStart by preferenceManager.customGradientStart.collectAsState(initial = 0xFFE92DE2.toInt())
             val customGradientEnd by preferenceManager.customGradientEnd.collectAsState(initial = 0xFF4A00E0.toInt())
             var pendingUpdate by remember { mutableStateOf<AppUpdate?>(null) }
+            var showRestrictedDialog by remember { mutableStateOf(false) }
             val darkTheme = when (appTheme) {
                 1 -> false; 2 -> true; else -> isSystemInDarkTheme()
             }
@@ -141,6 +144,9 @@ class MainActivity : ComponentActivity() {
                 }
                 launch {
                     updateFlowRequested.collect { update -> if (update != null) pendingUpdate = update }
+                }
+                launch {
+                    restrictedDialogRequested.collect { show -> if (show) showRestrictedDialog = true }
                 }
             }
 
@@ -176,6 +182,19 @@ class MainActivity : ComponentActivity() {
                         onDismiss = { pendingUpdate = null }
                     )
                 }
+                if (showRestrictedDialog) {
+                    UsageAccessRestrictedDialog(
+                        onOpenUsageAccess = {
+                            showRestrictedDialog = false
+                            PermissionUtils.openUsageAccessSettings(this@MainActivity)
+                        },
+                        onOpenAppInfo = {
+                            showRestrictedDialog = false
+                            PermissionUtils.openAppInfoSettings(this@MainActivity)
+                        },
+                        onDismiss = { showRestrictedDialog = false }
+                    )
+                }
             }
         }
     }
@@ -188,7 +207,11 @@ class MainActivity : ComponentActivity() {
         } else if (waitingForUsageAccessSettings) {
             waitingForUsageAccessSettings = false
             if (!PermissionUtils.hasUsageStatsPermission(this)) {
-                Toast.makeText(this, R.string.usage_access_required, Toast.LENGTH_LONG).show()
+                if (PermissionUtils.isLikelyRestrictedSideload(this)) {
+                    restrictedDialogRequested.value = true
+                } else {
+                    Toast.makeText(this, R.string.usage_access_required, Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

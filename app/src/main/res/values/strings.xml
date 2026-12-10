@@ -140,5 +140,9 @@
     <string name="onboarding_private_desc">Your usage data stays on your device.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="app_update_subtitle">Net Speed Indicator %1$s is ready to install</string>
+    <string name="usage_access_restricted_title">Allow Restricted Settings</string>
+    <string name="usage_access_restricted_desc">On Android 13+, Usage Access is locked for sideloaded APKs until you allow restricted settings:\n\n1. Tap Usage Access below and tap the greyed-out toggle once.\n2. Tap App Info below, open the ⋮ menu in the top-right, and tap Allow restricted settings.\n3. Return to Usage Access and turn it on.</string>
+    <string name="open_usage_access">Usage Access</string>
+    <string name="open_app_info">App Info</string>
     <string name="close">Close</string>
 </resources>

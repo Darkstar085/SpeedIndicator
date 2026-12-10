@@ -104,7 +104,12 @@ class SettingsViewModelTest {
         viewModel.onEvent(SettingsUiEvent.OnAccentGradientChanged(AccentGradient.OCEAN))
         viewModel.onEvent(SettingsUiEvent.OnCustomGradientChanged(0xFF112233.toInt(), 0xFF445566.toInt()))
         testScheduler.runCurrent()
-        val selectedGradient = viewModel.uiState.first { it.accentStyle == AccentStyle.GRADIENT }
+        val selectedGradient = viewModel.uiState.first {
+            it.accentStyle == AccentStyle.GRADIENT &&
+                it.accentGradient == AccentGradient.OCEAN &&
+                it.customGradientStart == 0xFF112233.toInt() &&
+                it.customGradientEnd == 0xFF445566.toInt()
+        }
         assertEquals(AccentGradient.OCEAN, selectedGradient.accentGradient)
         assertEquals(0xFF112233.toInt(), selectedGradient.customGradientStart)
         assertEquals(0xFF445566.toInt(), selectedGradient.customGradientEnd)

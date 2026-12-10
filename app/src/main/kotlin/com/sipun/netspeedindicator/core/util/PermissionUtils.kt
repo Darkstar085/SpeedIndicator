@@ -3,9 +3,11 @@ package com.sipun.netspeedindicator.core.util
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.net.Uri
+import android.os.Build
 import android.os.Process
 import android.provider.Settings
-import android.net.Uri
 
 /**
  * Utility functions for permission handling
@@ -31,6 +33,21 @@ object PermissionUtils {
     }
 
     /**
+     * Returns true when running on Android 13+ from a sideloaded APK source,
+     * where Android locks Usage Access behind Restricted Settings.
+     */
+    fun isLikelyRestrictedSideload(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        return try {
+            val source = context.packageManager.getInstallSourceInfo(context.packageName).packageSource
+            source != PackageInstaller.PACKAGE_SOURCE_STORE &&
+                source != PackageInstaller.PACKAGE_SOURCE_OTHER
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
      * Open settings to grant PACKAGE_USAGE_STATS permission
      */
     fun openUsageAccessSettings(context: Context) {
@@ -45,6 +62,25 @@ object PermissionUtils {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
             context.startActivity(settingsIntent)
+        }
+    }
+
+    /**
+     * Open App Info so the user can allow restricted settings from the top-right menu.
+     */
+    fun openAppInfoSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            context.startActivity(
+                Intent(Settings.ACTION_SETTINGS).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+            )
         }
     }
 }

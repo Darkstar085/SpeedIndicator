@@ -105,9 +105,11 @@ import com.sipun.netspeedindicator.data.preferences.AccentGradient
 import com.sipun.netspeedindicator.data.preferences.AccentStyle
 import com.sipun.netspeedindicator.core.update.AppUpdate
 import com.sipun.netspeedindicator.core.update.UpdateManager
+import com.sipun.netspeedindicator.core.util.PermissionUtils
 import com.sipun.netspeedindicator.ui.components.AppCard
 import com.sipun.netspeedindicator.ui.components.AppTopBar
 import com.sipun.netspeedindicator.ui.components.UpdateFlowDialog
+import com.sipun.netspeedindicator.ui.components.UsageAccessRestrictedDialog
 import com.sipun.netspeedindicator.ui.theme.AppDialogTheme
 import com.sipun.netspeedindicator.ui.theme.LocalAccentBrush
 import com.sipun.netspeedindicator.ui.theme.LocalAccentContainerBrush
@@ -144,6 +146,7 @@ private fun SettingsScreenContent(
     var showAboutDialog by remember { mutableStateOf(false) }
     var manualUpdate by remember { mutableStateOf<AppUpdate?>(null) }
     var showNoUpdateDialog by remember { mutableStateOf(false) }
+    var showRestrictedDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val versionName = remember {
@@ -267,7 +270,13 @@ private fun SettingsScreenContent(
                     MaterialTheme.colorScheme.primary,
                     stringResource(R.string.usage_access),
                     stringResource(R.string.required_for_data_tracking),
-                    { onEvent(SettingsUiEvent.OnRequestUsagePermission) }) {
+                    {
+                        if (!uiState.hasUsagePermission && PermissionUtils.isLikelyRestrictedSideload(context)) {
+                            showRestrictedDialog = true
+                        } else {
+                            onEvent(SettingsUiEvent.OnRequestUsagePermission)
+                        }
+                    }) {
                     StatusChip(
                         text = stringResource(if (uiState.hasUsagePermission) R.string.granted else R.string.not_granted),
                         positive = uiState.hasUsagePermission
@@ -594,6 +603,20 @@ private fun SettingsScreenContent(
                 update = update,
                 appIcon = appIcon,
                 onDismiss = { manualUpdate = null }
+            )
+        }
+
+        if (showRestrictedDialog) {
+            UsageAccessRestrictedDialog(
+                onOpenUsageAccess = {
+                    showRestrictedDialog = false
+                    onEvent(SettingsUiEvent.OnRequestUsagePermission)
+                },
+                onOpenAppInfo = {
+                    showRestrictedDialog = false
+                    PermissionUtils.openAppInfoSettings(context)
+                },
+                onDismiss = { showRestrictedDialog = false }
             )
         }
     }
