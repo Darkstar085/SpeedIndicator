@@ -10,10 +10,13 @@ sealed interface SettingsUiEvent {
     data class OnAccentStyleChanged(val style: AccentStyle) : SettingsUiEvent
     data class OnAccentGradientChanged(val gradient: AccentGradient) : SettingsUiEvent
     data class OnCustomGradientChanged(val start: Int, val end: Int) : SettingsUiEvent
+    data class OnLiquidGlassChanged(val enabled: Boolean) : SettingsUiEvent
+    data class OnGlassTintChanged(val tint: Float) : SettingsUiEvent
     data class OnDynamicColorChanged(val enabled: Boolean) : SettingsUiEvent
     data class OnPureBlackThemeChanged(val enabled: Boolean) : SettingsUiEvent
     data class OnLockScreenNotificationChanged(val enabled: Boolean) : SettingsUiEvent
     data class OnNotificationBarChanged(val enabled: Boolean) : SettingsUiEvent
+    data object OnRequestNotificationPermission : SettingsUiEvent
     data object OnRequestUsagePermission : SettingsUiEvent
     data object OnRequestInstallUnknownApps : SettingsUiEvent
     data object OnRequestBatteryOptimization : SettingsUiEvent

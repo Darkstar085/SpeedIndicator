@@ -144,8 +144,7 @@ fun UsageAccessRestrictedDialog(
                         ) {
                             GlassOutlinedButton(
                                 onClick = onOpenUsageAccess,
-                                modifier = Modifier.weight(1f),
-                                backdrop = null
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(
                                     text = stringResource(R.string.open_usage_access),
@@ -155,8 +154,7 @@ fun UsageAccessRestrictedDialog(
                             }
                             GlassButton(
                                 onClick = onOpenAppInfo,
-                                modifier = Modifier.weight(1f),
-                                backdrop = null
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(
                                     text = stringResource(R.string.open_app_info),

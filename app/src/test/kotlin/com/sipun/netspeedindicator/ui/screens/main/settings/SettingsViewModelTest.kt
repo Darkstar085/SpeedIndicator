@@ -66,6 +66,8 @@ class SettingsViewModelTest {
         assertEquals(AccentGradient.SUNSET, state.accentGradient)
         assertEquals(0xFFE92DE2.toInt(), state.customGradientStart)
         assertEquals(0xFF4A00E0.toInt(), state.customGradientEnd)
+        assertTrue(state.liquidGlassEnabled)
+        assertEquals(0.5f, state.glassTint, 0.001f)
         assertFalse(state.hasUsagePermission)
         assertFalse(state.isAutoStartAvailable)
         collectJob.cancel()
@@ -134,6 +136,13 @@ class SettingsViewModelTest {
         viewModel.onEvent(SettingsUiEvent.OnNotificationBarChanged(true))
         testScheduler.runCurrent()
         assertTrue(viewModel.uiState.first { it.showUploadSpeed }.showUploadSpeed)
+
+        viewModel.onEvent(SettingsUiEvent.OnLiquidGlassChanged(false))
+        viewModel.onEvent(SettingsUiEvent.OnGlassTintChanged(0.8f))
+        testScheduler.runCurrent()
+        val glassUpdated = viewModel.uiState.first { !it.liquidGlassEnabled && it.glassTint == 0.8f }
+        assertFalse(glassUpdated.liquidGlassEnabled)
+        assertEquals(0.8f, glassUpdated.glassTint, 0.001f)
         collectJob.cancel()
     }
 }

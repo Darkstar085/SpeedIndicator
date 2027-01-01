@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -47,8 +48,8 @@ class PreferenceManager @Inject constructor(
         const val KEY_ACCENT_GRADIENT = "accent_gradient"
         const val KEY_CUSTOM_GRADIENT_START = "custom_gradient_start"
         const val KEY_CUSTOM_GRADIENT_END = "custom_gradient_end"
-
-
+        const val KEY_LIQUID_GLASS_ENABLED = "liquid_glass_enabled"
+        const val KEY_GLASS_TINT = "glass_tint"
 
         private val APP_THEME = intPreferencesKey(KEY_APP_THEME)
         private val DYNAMIC_COLOR = booleanPreferencesKey(KEY_DYNAMIC_COLOR)
@@ -63,6 +64,8 @@ class PreferenceManager @Inject constructor(
         private val ACCENT_GRADIENT = stringPreferencesKey(KEY_ACCENT_GRADIENT)
         private val CUSTOM_GRADIENT_START = intPreferencesKey(KEY_CUSTOM_GRADIENT_START)
         private val CUSTOM_GRADIENT_END = intPreferencesKey(KEY_CUSTOM_GRADIENT_END)
+        private val LIQUID_GLASS_ENABLED = booleanPreferencesKey(KEY_LIQUID_GLASS_ENABLED)
+        private val GLASS_TINT = floatPreferencesKey(KEY_GLASS_TINT)
     }
 
     private val dataStore = context.appPreferencesDataStore
@@ -99,6 +102,10 @@ class PreferenceManager @Inject constructor(
         preferences.map { it[CUSTOM_GRADIENT_START] ?: 0xFFE92DE2.toInt() }
     val customGradientEnd: Flow<Int> =
         preferences.map { it[CUSTOM_GRADIENT_END] ?: 0xFF4A00E0.toInt() }
+    val liquidGlassEnabled: Flow<Boolean> =
+        preferences.map { it[LIQUID_GLASS_ENABLED] ?: true }
+    val glassTint: Flow<Float> =
+        preferences.map { (it[GLASS_TINT] ?: 0.5f).coerceIn(0f, 1f) }
     val customColor: Flow<Int> = preferences.map { prefs ->
         prefs[CUSTOM_COLOR] ?: when (prefs[ACCENT]) {
             1 -> 0xFF2563EB.toInt()
@@ -131,6 +138,12 @@ class PreferenceManager @Inject constructor(
     suspend fun setCustomGradientColors(start: Int, end: Int) = update {
         it[CUSTOM_GRADIENT_START] = start
         it[CUSTOM_GRADIENT_END] = end
+    }
+    suspend fun setLiquidGlassEnabled(enabled: Boolean) = update {
+        it[LIQUID_GLASS_ENABLED] = enabled
+    }
+    suspend fun setGlassTint(tint: Float) = update {
+        it[GLASS_TINT] = tint.coerceIn(0f, 1f)
     }
     suspend fun setMonitoringEnabled(enabled: Boolean) {
         // Update the volatile value before dispatching so synchronous callers

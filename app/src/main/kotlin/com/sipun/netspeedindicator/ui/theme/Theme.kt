@@ -35,6 +35,9 @@ val LocalAccentBrush = compositionLocalOf {
     Brush.horizontalGradient(listOf(Color(0xFF42A5F5), Color(0xFF42A5F5)))
 }
 
+val LocalLiquidGlassEnabled = compositionLocalOf { true }
+val LocalGlassTint = compositionLocalOf { 0.5f }
+
 internal fun accentGradientColors(gradient: AccentGradient): List<Color> = when (gradient) {
     AccentGradient.SUNSET -> listOf(Color(0xFF667EEA), Color(0xFF764BA2))
     AccentGradient.OCEAN -> listOf(Color(0xFF00C6FF), Color(0xFF0072FF))
@@ -70,6 +73,8 @@ fun NetSpeedIndicatorTheme(
     accentGradient: AccentGradient = AccentGradient.SUNSET,
     customGradientStart: Int = 0xFFE92DE2.toInt(),
     customGradientEnd: Int = 0xFF4A00E0.toInt(),
+    liquidGlassEnabled: Boolean = true,
+    glassTint: Float = 0.5f,
     content: @Composable () -> Unit
 ) {
     val gradientColors = if (accentGradient == AccentGradient.CUSTOM) {
@@ -176,6 +181,8 @@ fun NetSpeedIndicatorTheme(
         LocalAccentContainerBrush provides accentContainerBrush,
         LocalAppDialogColorScheme provides colorScheme,
         LocalDimensions provides dimensions,
+        LocalLiquidGlassEnabled provides liquidGlassEnabled,
+        LocalGlassTint provides glassTint.coerceIn(0f, 1f),
         LocalGlassDarkTheme provides (darkTheme || pureBlack)
     ) {
         MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)

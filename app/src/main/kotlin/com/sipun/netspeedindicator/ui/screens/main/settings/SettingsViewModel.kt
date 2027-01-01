@@ -29,6 +29,7 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferenceManager: PreferenceManager
 ) : ViewModel() {
+    private val _hasNotificationPermission = MutableStateFlow(true)
     private val _hasUsagePermission = MutableStateFlow(false)
     private val _canInstallUnknownApps = MutableStateFlow(false)
     private val _isBatteryOptimizationDisabled = MutableStateFlow(false)
@@ -56,8 +57,14 @@ class SettingsViewModel @Inject constructor(
         state.copy(customGradientStart = start)
     }.combine(preferenceManager.customGradientEnd) { state, end ->
         state.copy(customGradientEnd = end)
+    }.combine(preferenceManager.liquidGlassEnabled) { state, enabled ->
+        state.copy(liquidGlassEnabled = enabled)
+    }.combine(preferenceManager.glassTint) { state, tint ->
+        state.copy(glassTint = tint)
     }.combine(preferenceManager.showUploadSpeed) { state, showUploadSpeed ->
         state.copy(showUploadSpeed = showUploadSpeed)
+    }.combine(_hasNotificationPermission) { state, hasNotificationPermission ->
+        state.copy(hasNotificationPermission = hasNotificationPermission)
     }.combine(_hasUsagePermission) { state, hasUsagePermission ->
         state.copy(hasUsagePermission = hasUsagePermission)
     }.combine(_canInstallUnknownApps) { state, canInstallUnknownApps ->
@@ -98,6 +105,14 @@ class SettingsViewModel @Inject constructor(
                 preferenceManager.setCustomGradientColors(event.start, event.end)
             }
 
+            is SettingsUiEvent.OnLiquidGlassChanged -> viewModelScope.launch {
+                preferenceManager.setLiquidGlassEnabled(event.enabled)
+            }
+
+            is SettingsUiEvent.OnGlassTintChanged -> viewModelScope.launch {
+                preferenceManager.setGlassTint(event.tint)
+            }
+
             is SettingsUiEvent.OnDynamicColorChanged -> viewModelScope.launch {
                 preferenceManager.setDynamicColor(event.enabled)
             }
@@ -120,6 +135,10 @@ class SettingsViewModel @Inject constructor(
                 )
             }
 
+            SettingsUiEvent.OnRequestNotificationPermission -> PermissionUtils.openNotificationSettings(
+                context
+            )
+
             SettingsUiEvent.OnRequestUsagePermission -> PermissionUtils.openUsageAccessSettings(
                 context
             )
@@ -133,6 +152,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun checkPermissions() {
+        _hasNotificationPermission.value = PermissionUtils.hasNotificationPermission(context)
         _hasUsagePermission.value = PermissionUtils.hasUsageStatsPermission(context)
         _canInstallUnknownApps.value = context.packageManager.canRequestPackageInstalls()
         _isBatteryOptimizationDisabled.value = checkBatteryOptimization()

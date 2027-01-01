@@ -2,7 +2,7 @@ package com.sipun.netspeedindicator.ui.screens.main.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LockClock
-import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -26,7 +26,7 @@ internal fun DisplaySettingsSection(
         }
         SettingsDivider()
         SettingsItem(
-            Icons.Default.NotificationsActive,
+            Icons.Default.Upload,
             MaterialTheme.colorScheme.primary,
             stringResource(R.string.notification_bar),
             stringResource(R.string.persistent_speed_monitor)

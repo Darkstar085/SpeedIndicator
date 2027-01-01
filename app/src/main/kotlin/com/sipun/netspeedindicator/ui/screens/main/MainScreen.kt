@@ -25,7 +25,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.sipun.netspeedindicator.ui.components.AppBottomNavigation
+import com.sipun.netspeedindicator.ui.components.GlassOverlayHost
 import com.sipun.netspeedindicator.ui.components.LocalGlassBackdrop
+import com.sipun.netspeedindicator.ui.components.LocalGlassOverlayHost
+import com.sipun.netspeedindicator.ui.components.LocalInsideGlassBackdrop
 import com.sipun.netspeedindicator.ui.navigation.MainRoute
 import com.sipun.netspeedindicator.ui.screens.main.appusage.AppDataUsageScreen
 import com.sipun.netspeedindicator.ui.screens.main.history.HistoryScreen
@@ -47,6 +50,7 @@ fun MainScreen() {
 @Composable
 fun MainScreenContent(navController: NavHostController) {
     val backdrop = rememberGlassBackdrop()
+    val overlayHost = remember { GlassOverlayHost() }
     val bottomBarVisible = remember { mutableStateOf(true) }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val destination = navBackStackEntry?.destination
@@ -60,25 +64,32 @@ fun MainScreenContent(navController: NavHostController) {
     CompositionLocalProvider(
         LocalBottomBarVisible provides bottomBarVisible,
         LocalNavController provides navController,
-        LocalGlassBackdrop provides backdrop
+        LocalGlassBackdrop provides backdrop,
+        LocalGlassOverlayHost provides overlayHost
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .statusBarsPadding()
         ) {
-            MainNavHost(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassBackdrop(backdrop),
-                navController = navController
-            )
-            BackHandler(enabled = !isOnHome) {
+                    .glassBackdrop(backdrop)
+                    .statusBarsPadding()
+            ) {
+                CompositionLocalProvider(LocalInsideGlassBackdrop provides true) {
+                    MainNavHost(
+                        modifier = Modifier.fillMaxSize(),
+                        navController = navController
+                    )
+                }
+            }
+            BackHandler(enabled = !isOnHome && overlayHost.content == null) {
                 navController.popBackStack()
             }
             AnimatedVisibility(
-                visible = bottomBarVisible.value,
+                visible = bottomBarVisible.value && overlayHost.content == null,
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
                 modifier = Modifier.align(Alignment.BottomCenter)
@@ -88,6 +99,7 @@ fun MainScreenContent(navController: NavHostController) {
                     backdrop = backdrop
                 )
             }
+            overlayHost.content?.invoke()
         }
     }
 }

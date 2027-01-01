@@ -115,6 +115,8 @@ internal fun SettingsScreenContent(
     val darkThemeEnabled = uiState.appTheme == 2 || (uiState.appTheme == 0 && systemDarkTheme)
     var showThemeDialog by remember { mutableStateOf(false) }
     var showSupportSheet by remember { mutableStateOf(false) }
+    var showLicenseSheet by remember { mutableStateOf(false) }
+    var isCheckingUpdates by remember { mutableStateOf(false) }
     var manualUpdate by remember { mutableStateOf<AppUpdate?>(null) }
     var showNoUpdateDialog by remember { mutableStateOf(false) }
     var showRestrictedDialog by remember { mutableStateOf(false) }
@@ -278,30 +280,37 @@ internal fun SettingsScreenContent(
                     SettingsCategory.ABOUT -> AboutSettingsSection(
                         appIcon = appIcon,
                         versionName = versionName,
+                        isCheckingUpdates = isCheckingUpdates,
                         onCheckUpdates = {
+                            if (isCheckingUpdates) return@AboutSettingsSection
+                            isCheckingUpdates = true
                             scope.launch {
-                                val update = withContext(Dispatchers.IO) {
-                                    UpdateManager.findLatestUpdate(context)
-                                }
-                                if (update != null) {
-                                    UpdateManager.savePendingUpdate(context, update)
-                                    manualUpdate = update
-                                } else {
-                                    showNoUpdateDialog = true
+                                try {
+                                    val update = withContext(Dispatchers.IO) {
+                                        UpdateManager.findLatestUpdate(context)
+                                    }
+                                    if (update != null) {
+                                        UpdateManager.savePendingUpdate(context, update)
+                                        manualUpdate = update
+                                    } else {
+                                        showNoUpdateDialog = true
+                                    }
+                                } finally {
+                                    isCheckingUpdates = false
                                 }
                             }
                         },
-                        onShowSupport = { showSupportSheet = true }
+                        onShowSupport = { showSupportSheet = true },
+                        onShowLicense = { showLicenseSheet = true }
                     )
                 }
             }
             }
         }
 
-        val selectedThemeIndex = if (uiState.pureBlackTheme && uiState.appTheme == 2) 3 else uiState.appTheme
         ThemePickerBottomSheet(
             visible = showThemeDialog,
-            selectedThemeIndex = selectedThemeIndex,
+            selectedThemeIndex = uiState.appTheme,
             onSelectTheme = { value ->
                 onEvent(SettingsUiEvent.OnThemeSelected(value))
             },
@@ -311,6 +320,11 @@ internal fun SettingsScreenContent(
         SupportBottomSheet(
             visible = showSupportSheet,
             onDismiss = { showSupportSheet = false }
+        )
+
+        LicenseBottomSheet(
+            visible = showLicenseSheet,
+            onDismiss = { showLicenseSheet = false }
         )
 
         GlassDialog(

@@ -23,12 +23,13 @@
     <string name="time">Time</string>
     <string name="appearance">Appearance</string>
     <string name="app_theme">App Theme</string>
-    <string name="theme_options_desc">System, Light, Dark, or Pure Black</string>
+    <string name="theme_options_desc">System, Light, or Dark</string>
     <string name="choose_app_theme">Choose App Theme</string>
 
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="pure_black_theme">Pure Black</string>
+    <string name="pure_black_desc">Use true black backgrounds in dark mode</string>
     <string name="display">Display</string>
     <string name="lock_screen_notification">Lock Screen Notification</string>
     <string name="show_speed_on_lockscreen">Show speed details on the lock screen</string>
@@ -60,10 +61,10 @@
     <string name="three_months">3 Months</string>
     <string name="usage_summary">Usage Summary</string>
     <string name="stop_monitoring">Stop Monitoring?</string>
-    <string name="stop_monitoring_desc">Stopping the service will disable real-time speed tracking and remove the notification bar indicator.</string>
+    <string name="stop_monitoring_desc">Stopping the service disables real-time speed tracking and removes the notification bar indicator</string>
     <string name="stop_service">Stop Service</string>
     <string name="grant_access">Grant access</string>
-    <string name="notification_permission_required">Notification permission is required for persistent speed monitoring.</string>
+    <string name="notification_permission_required">Notification permission is required for persistent speed monitoring</string>
     <string name="update_available">Update available</string>
     <string name="update_downloaded">Update downloaded</string>
     <string name="update_version_available">Net Speed Indicator %1$s is available</string>
@@ -72,15 +73,15 @@
     <string name="whats_new">What\'s new</string>
     <string name="download_update">Download</string>
     <string name="downloading_update">Downloading…</string>
-    <string name="update_download_failed">Update download failed. Please try again.</string>
+    <string name="update_download_failed">Update download failed. Please try again</string>
     <string name="install_update">Install</string>
     <string name="later">Later</string>
 
-    <string name="update_file_missing">The downloaded update file is no longer available.</string>
-    <string name="allow_install_updates">Allow SpeedIndicator to install updates, then try again.</string>
-    <string name="update_install_failed">Could not open the update installer.</string>
+    <string name="update_file_missing">The downloaded update file is no longer available</string>
+    <string name="allow_install_updates">Allow SpeedIndicator to install updates, then try again</string>
+    <string name="update_install_failed">Could not open the update installer</string>
     <string name="no_update_available_title">You\'re up to date</string>
-    <string name="no_update_available_message">You\'re already running the latest version, %1$s.</string>
+    <string name="no_update_available_message">You\'re already running the latest version, %1$s</string>
     <string name="ok">OK</string>
     <string name="app_data_usage_title">App Data Usage</string>
     <string name="app_data_usage_desc">See which apps use your network data</string>
@@ -88,19 +89,19 @@
     <string name="app_name_or_package">App name or package</string>
     <string name="done">Done</string>
     <string name="clear">Clear</string>
-    <string name="no_app_usage">No app network usage was recorded for this period.</string>
-    <string name="no_apps_match">No apps match "%1$s".</string>
+    <string name="no_app_usage">No app network usage was recorded for this period</string>
+    <string name="no_apps_match">No apps match "%1$s"</string>
     <string name="apps_count">Apps (%1$d)</string>
     <string name="usage_access_required">Usage Access required</string>
-    <string name="app_usage_access_desc">Allow Usage Access so Net Speed Indicator can read Android network usage statistics.</string>
+    <string name="app_usage_access_desc">Allow Usage Access so Net Speed Indicator can read Android network usage statistics</string>
     <string name="total_data">Total data</string>
     <string name="sort_apps">Sort apps</string>
     <string name="sort_highest_usage">Highest usage</string>
     <string name="sort_lowest_usage">Lowest usage</string>
     <string name="sort_name_a_to_z">Name A–Z</string>
     <string name="sort_name_z_to_a">Name Z–A</string>
-    <string name="custom_color">Custom colour</string>
-    <string name="custom_color_desc">Pick a colour or adjust the hue</string>
+    <string name="custom_color">Custom color</string>
+    <string name="custom_color_desc">Pick a color or adjust the hue</string>
     <string name="solid_color">Solid color</string>
     <string name="gradient">Gradient</string>
     <string name="choose_gradient">Choose a gradient</string>
@@ -116,13 +117,13 @@
     <string name="dynamic_color_desc">Use colors from your wallpaper</string>
 
     <string name="onboarding_title">Welcome to Net Speed Indicator</string>
-    <string name="onboarding_subtitle">Keep track of your internet speed and data usage in one place.</string>
+    <string name="onboarding_subtitle">Keep track of your internet speed and data usage in one place</string>
     <string name="onboarding_speed_title">Real-time speed</string>
-    <string name="onboarding_speed_desc">See your download and upload speeds at a glance.</string>
+    <string name="onboarding_speed_desc">See your download and upload speeds at a glance</string>
     <string name="onboarding_usage_title">Data usage</string>
-    <string name="onboarding_usage_desc">Track your daily and historical network usage.</string>
+    <string name="onboarding_usage_desc">Track your daily and historical network usage</string>
     <string name="onboarding_private_title">Private by design</string>
-    <string name="onboarding_private_desc">Your usage data stays on your device.</string>
+    <string name="onboarding_private_desc">Your usage data stays on your device</string>
     <string name="onboarding_get_started">Get started</string>
 
     <string name="usage_access_restricted_title">Allow Restricted Settings</string>
@@ -144,7 +145,7 @@
     <string name="about_support_title">Support</string>
     <string name="about_support_desc">Support Net Speed Indicator development</string>
     <string name="about_license_title">License</string>
-    <string name="about_license_desc">Released under the MIT License • © 2026</string>
+    <string name="about_license_desc">Released under the MIT License</string>
     <string name="support_sheet_title">Support Net Speed Indicator</string>
     <string name="support_upi_title">UPI (India)</string>
     <string name="support_upi_desc">Instant payment via UPI</string>
@@ -153,4 +154,14 @@
     <string name="support_kofi_title">Ko-fi</string>
     <string name="support_kofi_desc">Buy me a coffee on Ko-fi</string>
     <string name="close">Close</string>
+    <string name="liquid_glass">Liquid glass</string>
+    <string name="liquid_glass_desc">Translucent glass blur on bars and overlays</string>
+    <string name="glass_strength">Glass strength</string>
+    <string name="glass_preview_label">Live preview</string>
+    <string name="about_license_copyright">© 2026 S I P U N</string>
+    <string name="mit_license_text">MIT License\n\nCopyright © 2026 S I P U N\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
+    <string name="checking_for_updates">Checking…</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_permission_desc">Show live speed in the status bar</string>
+    <string name="about_copyright_short">© 2026</string>
 </resources>

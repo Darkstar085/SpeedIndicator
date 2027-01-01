@@ -117,6 +117,8 @@ class MainActivity : ComponentActivity() {
             val accentGradient by preferenceManager.accentGradient.collectAsState(initial = AccentGradient.SUNSET)
             val customGradientStart by preferenceManager.customGradientStart.collectAsState(initial = 0xFFE92DE2.toInt())
             val customGradientEnd by preferenceManager.customGradientEnd.collectAsState(initial = 0xFF4A00E0.toInt())
+            val liquidGlassEnabled by preferenceManager.liquidGlassEnabled.collectAsState(initial = true)
+            val glassTint by preferenceManager.glassTint.collectAsState(initial = 0.5f)
             var pendingUpdate by remember { mutableStateOf<AppUpdate?>(null) }
             var showRestrictedDialog by remember { mutableStateOf(false) }
             val darkTheme = when (appTheme) {
@@ -160,7 +162,9 @@ class MainActivity : ComponentActivity() {
                 accentStyle = accentStyle,
                 accentGradient = accentGradient,
                 customGradientStart = customGradientStart,
-                customGradientEnd = customGradientEnd
+                customGradientEnd = customGradientEnd,
+                liquidGlassEnabled = liquidGlassEnabled,
+                glassTint = glassTint
             ) {
                 onboardingSeen?.let { seen ->
                     AppNavigation(

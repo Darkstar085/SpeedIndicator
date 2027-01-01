@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DataUsage
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Icon
@@ -25,6 +26,19 @@ internal fun PermissionsSettingsSection(
 ) {
     val context = LocalContext.current
     SettingsSection(title = stringResource(R.string.system)) {
+        SettingsItem(
+            Icons.Default.Notifications,
+            MaterialTheme.colorScheme.primary,
+            stringResource(R.string.notifications),
+            stringResource(R.string.notifications_permission_desc),
+            { onEvent(SettingsUiEvent.OnRequestNotificationPermission) }
+        ) {
+            StatusChip(
+                text = stringResource(if (uiState.hasNotificationPermission) R.string.allowed else R.string.not_allowed),
+                positive = uiState.hasNotificationPermission
+            )
+        }
+        SettingsDivider()
         SettingsItem(
             Icons.Default.DataUsage,
             MaterialTheme.colorScheme.primary,
@@ -74,7 +88,8 @@ internal fun PermissionsSettingsSection(
                 Icons.Default.RocketLaunch,
                 MaterialTheme.colorScheme.primary,
                 stringResource(R.string.auto_start),
-                stringResource(R.string.launch_on_device_boot)
+                stringResource(R.string.launch_on_device_boot),
+                { onEvent(SettingsUiEvent.OnRequestAutoStart) }
             ) {
                 Icon(
                     Icons.Default.ChevronRight,

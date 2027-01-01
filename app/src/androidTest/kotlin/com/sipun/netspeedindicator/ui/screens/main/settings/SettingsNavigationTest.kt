@@ -101,4 +101,24 @@ class SettingsNavigationTest {
         composeRule.onNodeWithText(ctx.getString(R.string.preferences_and_customization)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(ctx.getString(R.string.back)).assertDoesNotExist()
     }
+
+    @Test
+    fun aboutLicenseRowOpensInAppLicenseSheet() {
+        val bottomBarVisible = mutableStateOf(true)
+        composeRule.setContent {
+            NetSpeedIndicatorTheme {
+                CompositionLocalProvider(LocalBottomBarVisible provides bottomBarVisible) {
+                    SettingsScreenContent(uiState = SettingsUiState())
+                }
+            }
+        }
+
+        val ctx = composeRule.activity
+        composeRule.onNodeWithText(ctx.getString(R.string.about)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(ctx.getString(R.string.about_license_title)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(ctx.getString(R.string.close)).assertIsDisplayed()
+    }
 }

@@ -51,6 +51,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.ui.navigation.MainRoute
 import com.sipun.netspeedindicator.ui.theme.LocalAccentContainerBrush
+import com.sipun.netspeedindicator.ui.theme.LocalGlassTint
+import com.sipun.netspeedindicator.ui.theme.LocalLiquidGlassEnabled
 import io.github.itshedimisawi.vitro.GlassBackdrop
 import io.github.itshedimisawi.vitro.glassEffect
 
@@ -70,11 +72,13 @@ fun AppBottomNavigation(
     val currentDestination = navBackStackEntry?.destination
 
     val isDark = MaterialTheme.colorScheme.surface.red < 0.5f
-    val glassConfig = appGlassConfig(isDark = isDark, interactive = true)
-    val pillColor = if (isDark) {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.40f)
-    } else {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.52f)
+    val glassEnabled = LocalLiquidGlassEnabled.current && backdrop != null
+    val glassTint = LocalGlassTint.current
+    val glassConfig = appGlassConfig(isDark = isDark, interactive = true, glassTint = glassTint)
+    val pillColor = when {
+        glassEnabled && isDark -> MaterialTheme.colorScheme.surface.copy(alpha = 0.24f + glassTint * 0.34f)
+        glassEnabled -> MaterialTheme.colorScheme.surface.copy(alpha = 0.32f + glassTint * 0.40f)
+        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
     }
     val borderStroke = glassBorderStroke(isDark)
 
@@ -89,7 +93,7 @@ fun AppBottomNavigation(
                 .padding(horizontal = 18.dp, vertical = 10.dp)
                 .offset(y = 1.dp)
                 .then(
-                    if (backdrop != null) {
+                    if (glassEnabled) {
                         Modifier.glassEffect(
                             backdrop = backdrop,
                             glass = glassConfig,

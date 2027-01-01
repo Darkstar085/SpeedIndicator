@@ -1,10 +1,17 @@
 package com.sipun.netspeedindicator.ui.screens.main.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,8 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -64,6 +73,7 @@ import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.data.preferences.AccentGradient
 import com.sipun.netspeedindicator.data.preferences.AccentStyle
 import com.sipun.netspeedindicator.ui.components.AppCard
+import com.sipun.netspeedindicator.ui.components.AppSwitch
 import com.sipun.netspeedindicator.ui.components.GlassSurface
 import com.sipun.netspeedindicator.ui.theme.AppDialogTheme
 import com.sipun.netspeedindicator.ui.theme.LocalAccentBrush
@@ -106,13 +116,14 @@ internal fun AnimatedHeartCredit() {
 
 @Composable
 internal fun StatusChip(text: String, positive: Boolean) {
+    val isDark = MaterialTheme.colorScheme.surface.red < 0.5f
     val containerColor = if (positive) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
+        Color(0xFF16A34A).copy(alpha = if (isDark) 0.22f else 0.14f)
     } else {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.52f)
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.62f)
     }
     val contentColor = if (positive) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
     } else {
         MaterialTheme.colorScheme.onErrorContainer
     }
@@ -195,7 +206,7 @@ internal fun SettingsHubRow(
             modifier = Modifier
                 .size(46.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                    brush = LocalAccentBrush.current,
                     shape = RoundedCornerShape(14.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -203,8 +214,8 @@ internal fun SettingsHubRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                tint = Color.White,
+                modifier = Modifier.size(24.dp)
             )
         }
         Spacer(Modifier.width(16.dp))
@@ -222,6 +233,13 @@ internal fun SettingsHubRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        Spacer(Modifier.width(12.dp))
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 
@@ -241,10 +259,10 @@ internal fun AboutActionRow(
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(46.dp)
                 .background(
                     brush = LocalAccentBrush.current,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -252,7 +270,7 @@ internal fun AboutActionRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = Color.White,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -280,7 +298,7 @@ internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
             title.uppercase(),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.primary,
             letterSpacing = 1.sp,
             modifier = Modifier.padding(start = 4.dp, bottom = 5.dp)
         )
@@ -312,11 +330,13 @@ internal fun SettingsItem(
         ) {
             Box(
                 Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(LocalAccentContainerBrush.current),
+                    .size(46.dp)
+                    .background(
+                        brush = LocalAccentBrush.current,
+                        shape = RoundedCornerShape(14.dp)
+                    ),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = iconTint, modifier = Modifier.size(20.dp)) }
+            ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     title,
@@ -342,11 +362,10 @@ internal fun CustomSwitch(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Switch(
+    AppSwitch(
         checked = checked,
         enabled = enabled,
-        onCheckedChange = onCheckedChange,
-        modifier = Modifier.scale(0.72f)
+        onCheckedChange = onCheckedChange
     )
 }
 
@@ -364,11 +383,14 @@ internal fun CustomColorSelector(
     onCustomGradientChange: (Int, Int) -> Unit
 ) {
     val presetColors = listOf(
-        Color(0xFFE92B2B), Color(0xFFE57373), Color(0xFF42A5F5),
-        Color(0xFF26A69A), Color(0xFF66BB6A), Color(0xFF9CCC65),
-        Color(0xFFFFB74D), Color(0xFFFF7043), Color(0xFFAB47BC),
-        Color(0xFF7E57C2), Color(0xFF5C6BC0), Color(0xFF26C6DA),
-        Color(0xFF8BC34A), Color(0xFFFFCA28), Color(0xFFFFA726)
+        Color(0xFF42A5F5),
+        Color(0xFF5E5CE6),
+        Color(0xFFAF52DE),
+        Color(0xFFFF375F),
+        Color(0xFFE92B2B),
+        Color(0xFFFF9F0A),
+        Color(0xFF30D158),
+        Color(0xFF40C8E0)
     )
     val gradients = AccentGradient.entries.filter { it != AccentGradient.CUSTOM }
     val hsv = remember(color) {
@@ -389,46 +411,79 @@ internal fun CustomColorSelector(
         mutableFloatStateOf(endHsv[0])
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            stringResource(R.string.custom_color),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            stringResource(R.string.custom_color_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp)
-        )
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        val hexLabel = String.format("#%06X", 0xFFFFFF and color.toArgb())
         Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.custom_color),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    stringResource(R.string.custom_color_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.14f))
+                    .border(0.85.dp, color.copy(alpha = 0.30f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .border(0.5.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+                )
+                Text(
+                    text = hexLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f))
+                .border(0.85.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             AccentStyle.entries.forEach { option ->
                 val selected = style == option
-                Surface(
-                    modifier = Modifier.weight(1f).then(
-                        if (selected) Modifier.background(
-                            if (option == AccentStyle.GRADIENT) LocalAccentBrush.current
-                            else Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary)),
-                            RoundedCornerShape(14.dp)
-                        ) else Modifier
-                    ).clickable { onStyleChange(option) },
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (selected) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                    border = BorderStroke(
-                        1.dp,
-                        if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                    )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                            else Color.Transparent
+                        )
+                        .clickable { onStyleChange(option) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = if (option == AccentStyle.SOLID) stringResource(R.string.solid_color)
                         else stringResource(R.string.gradient),
-                        modifier = Modifier.padding(vertical = 11.dp),
                         textAlign = TextAlign.Center,
-                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -525,9 +580,9 @@ internal fun CustomColorSelector(
                                         .background(Brush.horizontalGradient(listOf(startColor, endColor)))
                                 )
                                 Text(stringResource(R.string.start_color), style = MaterialTheme.typography.labelMedium)
-                                HueSlider(customStartHue) { customStartHue = it }
+                                HueSlider(customStartHue, startColor) { customStartHue = it }
                                 Text(stringResource(R.string.end_color), style = MaterialTheme.typography.labelMedium)
-                                HueSlider(customEndHue) { customEndHue = it }
+                                HueSlider(customEndHue, endColor) { customEndHue = it }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
@@ -549,26 +604,67 @@ internal fun CustomColorSelector(
             }
         } else {
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Modifier.fillMaxWidth().padding(top = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 presetColors.forEach { preset ->
+                    val selected = color.toArgb() == preset.toArgb()
                     Box(
-                        Modifier.size(38.dp).clip(CircleShape).background(preset).clickable {
-                            val presetHsv = FloatArray(3)
-                            android.graphics.Color.colorToHSV(preset.toArgb(), presetHsv)
-                            hue = presetHsv[0]
-                            onColorChange(preset.toArgb())
-                        },
+                        Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .then(
+                                if (selected) {
+                                    Modifier
+                                        .background(preset.copy(alpha = 0.14f))
+                                        .border(2.dp, preset, CircleShape)
+                                        .padding(3.dp)
+                                } else {
+                                    Modifier
+                                        .padding(3.dp)
+                                        .border(
+                                            0.85.dp,
+                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+                                            CircleShape
+                                        )
+                                }
+                            )
+                            .clickable {
+                                val presetHsv = FloatArray(3)
+                                android.graphics.Color.colorToHSV(preset.toArgb(), presetHsv)
+                                hue = presetHsv[0]
+                                onColorChange(preset.toArgb())
+                            },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (color.toArgb() == preset.toArgb()) {
-                            Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        Box(
+                            Modifier
+                                .size(if (selected) 26.dp else 30.dp)
+                                .clip(CircleShape)
+                                .background(preset)
+                                .then(
+                                    if (selected) Modifier.border(
+                                        0.85.dp,
+                                        Color.White.copy(alpha = 0.35f),
+                                        CircleShape
+                                    ) else Modifier
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (selected) {
+                                Icon(
+                                    Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
-            HueSlider(hue) {
+            HueSlider(hue, color) {
                 hue = it
                 onColorChange(android.graphics.Color.HSVToColor(floatArrayOf(it, 0.78f, 0.92f)))
             }
@@ -578,13 +674,27 @@ internal fun CustomColorSelector(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
+private fun HueSlider(value: Float, activeColor: Color, onValueChange: (Float) -> Unit) {
     val hueColors = remember {
         (0..360 step 30).map { Color.hsv(it.toFloat(), 0.78f, 0.92f) }
     }
     val sliderState = remember {
         SliderState(value = value, trackRange = 0f..360f)
     }
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val dragged by interactionSource.collectIsDraggedAsState()
+    val active = pressed || dragged
+    val thumbScale by animateFloatAsState(
+        targetValue = if (active) 1.38f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 420f),
+        label = "hue_thumb_scale"
+    )
+    val ringColor by animateColorAsState(
+        targetValue = if (active) Color.White.copy(alpha = 0.45f) else Color.White,
+        animationSpec = tween(160),
+        label = "hue_ring_color"
+    )
     LaunchedEffect(value) {
         if (sliderState.value != value) sliderState.value = value
     }
@@ -593,8 +703,12 @@ private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Box(
-            Modifier.fillMaxWidth().height(12.dp).clip(CircleShape)
+            Modifier
+                .fillMaxWidth()
+                .height(14.dp)
+                .clip(CircleShape)
                 .background(Brush.horizontalGradient(hueColors))
+                .border(0.75.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), CircleShape)
         )
         Slider(
             state = sliderState,
@@ -602,6 +716,7 @@ private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
                 sliderState.value = it
                 onValueChange(it)
             },
+            interactionSource = interactionSource,
             colors = SliderDefaults.colors(
                 thumbColor = Color.White,
                 activeTrackColor = Color.Transparent,
@@ -610,7 +725,19 @@ private fun HueSlider(value: Float, onValueChange: (Float) -> Unit) {
                 inactiveTickColor = Color.Transparent
             ),
             thumb = {
-                Box(Modifier.width(4.dp).height(34.dp).background(Color.White, CircleShape))
+                Box(
+                    Modifier
+                        .size(26.dp)
+                        .graphicsLayer {
+                            scaleX = thumbScale
+                            scaleY = thumbScale
+                        }
+                        .shadow(if (active) 8.dp else 3.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.25f))
+                        .background(Color.White, CircleShape)
+                        .border(2.5.dp, ringColor, CircleShape)
+                        .padding(4.dp)
+                        .background(activeColor, CircleShape)
+                )
             },
             modifier = Modifier.fillMaxWidth()
         )
