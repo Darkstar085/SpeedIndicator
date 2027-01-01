@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sipun.netspeedindicator.domain.model.AppDataUsage
 import com.sipun.netspeedindicator.domain.repository.AppDataUsageRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,37 +37,46 @@ class AppDataUsageViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AppDataUsageUiState())
     val uiState: StateFlow<AppDataUsageUiState> = _uiState.asStateFlow()
+    private var refreshJob: Job? = null
 
     init {
         refresh()
     }
 
     fun setPeriod(period: AppUsagePeriod) {
+        if (_uiState.value.period == period) return
         _uiState.value = _uiState.value.copy(period = period)
-        refresh()
+        refresh(showSkeleton = true)
     }
 
-    fun refresh() {
+    fun refresh(showSkeleton: Boolean = false) {
         val access = repository.hasUsageAccess()
         _uiState.value = _uiState.value.copy(hasUsageAccess = access)
         if (!access) {
+            refreshJob?.cancel()
             _uiState.value = _uiState.value.copy(apps = emptyList(), isLoading = false)
             return
         }
 
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+        val period = _uiState.value.period
+        val shouldShowLoading = showSkeleton || _uiState.value.apps.isEmpty()
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            if (shouldShowLoading) {
+                _uiState.value = _uiState.value.copy(isLoading = true)
+            }
             val today = LocalDate.now()
-            val startDate = when (_uiState.value.period) {
+            val startDate = when (period) {
                 AppUsagePeriod.TODAY -> today
                 AppUsagePeriod.WEEK -> today.minusDays(6)
-                AppUsagePeriod.MONTH -> today.minusDays(29)
+                AppUsagePeriod.MONTH -> today.withDayOfMonth(1)
             }
             val start = startDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val apps = repository.getAppDataUsage(start, System.currentTimeMillis())
-            delay(500L)
-            _uiState.value =
-                _uiState.value.copy(apps = apps, isLoading = false, hasUsageAccess = true)
+            if (_uiState.value.period == period) {
+                _uiState.value =
+                    _uiState.value.copy(apps = apps, isLoading = false, hasUsageAccess = true)
+            }
         }
     }
 }

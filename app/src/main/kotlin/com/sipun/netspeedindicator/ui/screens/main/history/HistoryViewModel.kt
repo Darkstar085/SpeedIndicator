@@ -9,7 +9,6 @@ import com.sipun.netspeedindicator.domain.usecase.GetMonthlyUsageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +72,7 @@ class HistoryViewModel @Inject constructor(
                     HistoryRange.THREE_MONTHS -> true
                 }
                 if (shouldInclude) {
-                    _dailyUsage.value = mergeLiveUsage(_dailyUsage.value, liveUsage)
+                    _dailyUsage.value = mergeLiveUsage(_dailyUsage.value, liveUsage, range)
                 }
             }
         }
@@ -95,8 +94,7 @@ class HistoryViewModel @Inject constructor(
                 }
 
                 var calendar = getMonthlyUsageUseCase.getDateRangeCalendar(startDate, endDate)
-                calendar = mergeLiveUsage(calendar, trafficStateManager.dailyUsage.value)
-                delay(500)
+                calendar = mergeLiveUsage(calendar, trafficStateManager.dailyUsage.value, range)
 
                 if (_selectedRange.value == range) {
                     _dailyUsage.value = calendar
@@ -111,9 +109,16 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
-    private fun mergeLiveUsage(list: List<UsageInfo>, liveUsage: UsageInfo): List<UsageInfo> {
-        if (liveUsage.date.isBlank()) return list.sortedByDescending { it.date }
-        return (list.filterNot { it.date == liveUsage.date } + liveUsage)
-            .sortedByDescending { it.date }
+    private fun mergeLiveUsage(
+        list: List<UsageInfo>,
+        liveUsage: UsageInfo,
+        range: HistoryRange
+    ): List<UsageInfo> {
+        val merged = if (liveUsage.date.isBlank()) list else list.filterNot { it.date == liveUsage.date } + liveUsage
+        return if (range == HistoryRange.THIS_MONTH) {
+            merged.sortedBy { it.date }
+        } else {
+            merged.sortedByDescending { it.date }
+        }
     }
 }

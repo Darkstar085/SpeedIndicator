@@ -81,8 +81,9 @@ private fun HistoryScreenContent(uiState: HistoryUiState, onEvent: (HistoryUiEve
             mobileTxBytes = dailyUsage.sumOf { it.mobileTxBytes }
         )
         val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.US)
-        val oldestDate = dailyUsage.lastOrNull()?.date?.let(::parseHistoryDate)
-        val newestDate = dailyUsage.firstOrNull()?.date?.let(::parseHistoryDate)
+        val parsedDates = dailyUsage.mapNotNull { parseHistoryDate(it.date) }
+        val oldestDate = parsedDates.minOrNull()
+        val newestDate = parsedDates.maxOrNull()
         val range = if (oldestDate != null && newestDate != null) {
             "${oldestDate.format(formatter)} - ${newestDate.format(formatter)}"
         } else {

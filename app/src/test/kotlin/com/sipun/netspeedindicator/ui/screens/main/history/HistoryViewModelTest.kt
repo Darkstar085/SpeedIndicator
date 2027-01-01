@@ -57,8 +57,8 @@ class HistoryViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(HistoryRange.THIS_MONTH, state.selectedRange)
         assertEquals(YearMonth.now().lengthOfMonth(), state.dailyUsage.size)
-        assertEquals(YearMonth.now().atDay(1), LocalDate.parse(state.dailyUsage.last().date))
-        assertEquals(YearMonth.now().atEndOfMonth(), LocalDate.parse(state.dailyUsage.first().date))
+        assertEquals(YearMonth.now().atDay(1), LocalDate.parse(state.dailyUsage.first().date))
+        assertEquals(YearMonth.now().atEndOfMonth(), LocalDate.parse(state.dailyUsage.last().date))
         collectJob.cancel()
     }
 

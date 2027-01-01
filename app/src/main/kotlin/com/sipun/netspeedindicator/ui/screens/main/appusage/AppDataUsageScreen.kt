@@ -204,7 +204,7 @@ fun AppDataUsageScreen(viewModel: AppDataUsageViewModel = hiltViewModel()) {
                             contentDescription = stringResource(R.string.search_apps)
                         )
                     }
-                    IconButton(onClick = viewModel::refresh) {
+                    IconButton(onClick = { viewModel.refresh(showSkeleton = true) }) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "Refresh"
