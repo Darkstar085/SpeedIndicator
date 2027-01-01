@@ -73,7 +73,7 @@ class UpdateDownloadWorker(
                 throw IllegalStateException("Failed to finalize downloaded update")
             }
 
-            UpdateNotificationHelper.showUpdateReady(applicationContext, tag, apk)
+            UpdateNotificationHelper.showUpdateReady(applicationContext, tag)
             Result.success()
         } catch (_: IntegrityException) {
             partial.delete()

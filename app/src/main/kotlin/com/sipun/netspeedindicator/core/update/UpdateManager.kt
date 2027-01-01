@@ -105,36 +105,55 @@ object UpdateManager {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    private sealed interface ManifestResult {
+        data class UpdateAvailable(val update: AppUpdate) : ManifestResult
+        data object UpToDate : ManifestResult
+        data object NotFound : ManifestResult
+        data object Unavailable : ManifestResult
+    }
+
     suspend fun findLatestUpdate(context: Context): AppUpdate? = withContext(Dispatchers.IO) {
         try {
             val currentVersion = currentVersion(context)
-            loadManifest(currentVersion)?.let { return@withContext it }
-            loadRelease(currentVersion, LATEST_API_URL)?.let { return@withContext it }
-            null
+            when (val manifest = loadManifest(currentVersion)) {
+                is ManifestResult.UpdateAvailable -> manifest.update
+                ManifestResult.UpToDate, ManifestResult.Unavailable -> null
+                ManifestResult.NotFound -> loadRelease(currentVersion, LATEST_API_URL)
+            }
         } catch (_: Exception) {
             null
         }
     }
 
-    private fun loadManifest(currentVersion: String): AppUpdate? {
+    private fun loadManifest(currentVersion: String): ManifestResult {
         val connection = openMetadataConnection(MANIFEST_URL)
         return try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
-            val manifest = connection.inputStream.bufferedReader().use {
-                json.decodeFromString<UpdateManifest>(it.readText())
+            when (connection.responseCode) {
+                HttpURLConnection.HTTP_OK -> {
+                    val manifest = connection.inputStream.bufferedReader().use {
+                        json.decodeFromString<UpdateManifest>(it.readText())
+                    }
+                    if (!isNewerVersion(currentVersion, manifest.version)) {
+                        ManifestResult.UpToDate
+                    } else {
+                        ManifestResult.UpdateAvailable(
+                            AppUpdate(
+                                tag = manifest.tag,
+                                version = manifest.version,
+                                name = manifest.name.ifBlank { "Net Speed Indicator " + manifest.version },
+                                notes = manifest.description.toReleaseNotes(),
+                                downloadUrl = manifest.download_url,
+                                fileName = manifest.download_url.substringAfterLast('/'),
+                                size = manifest.size,
+                                digest = "sha256:" + manifest.sha256.removePrefix("sha256:"),
+                                releaseDate = manifest.published_at?.let(::formatReleaseDate)
+                            )
+                        )
+                    }
+                }
+                HttpURLConnection.HTTP_NOT_FOUND -> ManifestResult.NotFound
+                else -> ManifestResult.Unavailable
             }
-            if (!isNewerVersion(currentVersion, manifest.version)) return null
-            AppUpdate(
-                tag = manifest.tag,
-                version = manifest.version,
-                name = manifest.name.ifBlank { "Net Speed Indicator " + manifest.version },
-                notes = manifest.description.toReleaseNotes(),
-                downloadUrl = manifest.download_url,
-                fileName = manifest.download_url.substringAfterLast('/'),
-                size = manifest.size,
-                digest = "sha256:" + manifest.sha256.removePrefix("sha256:"),
-                releaseDate = manifest.published_at?.let(::formatReleaseDate)
-            )
         } finally {
             connection.disconnect()
         }
@@ -154,7 +173,7 @@ object UpdateManager {
     }
 
     private fun GithubRelease.toAppUpdate(currentVersion: String): AppUpdate? {
-        if (draft) return null
+        if (draft || prerelease) return null
         val version = tagName.removePrefix("v").trim()
         if (!isNewerVersion(currentVersion, version)) return null
 
@@ -187,6 +206,8 @@ object UpdateManager {
             readTimeout = 15_000
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("Cache-Control", "no-cache")
+            setRequestProperty("Pragma", "no-cache")
             setRequestProperty("User-Agent", "SpeedIndicator")
             setRequestProperty("X-GitHub-Api-Version", "2026-03-10")
         }

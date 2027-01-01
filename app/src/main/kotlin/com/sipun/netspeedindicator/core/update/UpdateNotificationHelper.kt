@@ -10,7 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.ProgressStyle
 import com.sipun.netspeedindicator.MainActivity
 import com.sipun.netspeedindicator.R
-import java.io.File
+import com.sipun.netspeedindicator.core.util.FormatUtils
 
 object UpdateNotificationHelper {
     private const val CHANNEL_ID = "app_updates"
@@ -78,8 +78,8 @@ object UpdateNotificationHelper {
             .setContentTitle("Downloading update")
             .setContentText(fileName + " • " + percent + "%")
             .setSubText(
-                formatBytes(downloadedBytes) +
-                        if (totalBytes > 0) " / " + formatBytes(totalBytes) else ""
+                FormatUtils.formatBytes(downloadedBytes) +
+                        if (totalBytes > 0) " / " + FormatUtils.formatBytes(totalBytes) else ""
             )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -101,7 +101,7 @@ object UpdateNotificationHelper {
             .notify(DOWNLOAD_ID, builder.build())
     }
 
-    fun showUpdateReady(context: Context, tag: String, apk: File) {
+    fun showUpdateReady(context: Context, tag: String) {
         createChannel(context)
         context.getSystemService(NotificationManager::class.java).cancel(DOWNLOAD_ID)
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -144,17 +144,5 @@ object UpdateNotificationHelper {
                 context.getSystemService(NotificationManager::class.java)
                     .notify(READY_ID, it)
             }
-    }
-
-    private fun formatBytes(value: Long): String {
-        if (value < 1024L) return value.toString() + " B"
-        val units = arrayOf("KB", "MB", "GB")
-        var size = value.toDouble()
-        var unit = 0
-        while (size >= 1024.0 && unit < units.lastIndex) {
-            size /= 1024.0
-            unit++
-        }
-        return "%.1f %s".format(size, units[unit])
     }
 }

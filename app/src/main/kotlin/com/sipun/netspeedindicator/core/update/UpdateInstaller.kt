@@ -47,9 +47,6 @@ class UpdateInstaller @Inject constructor(
                 Result.Failed
             } else {
                 context.startActivity(installIntent)
-                try {
-                    android.os.Process.killProcess(android.os.Process.myPid())
-                } catch (_: Exception) {}
                 Result.Success
             }
         } catch (_: Exception) {

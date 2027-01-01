@@ -49,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.sipun.netspeedindicator.R
 import com.sipun.netspeedindicator.core.update.AppUpdate
 import com.sipun.netspeedindicator.core.update.DownloadProgress
+import com.sipun.netspeedindicator.core.util.FormatUtils
 import com.sipun.netspeedindicator.ui.theme.AppDialogTheme
 
 @Composable
@@ -277,8 +278,7 @@ fun UpdateDialog(
                         ) {
                             GlassOutlinedButton(
                                 onClick = onDismiss,
-                                modifier = Modifier.weight(1f),
-                                backdrop = null
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(
                                     stringResource(R.string.later),
@@ -289,8 +289,7 @@ fun UpdateDialog(
                             GlassButton(
                                 onClick = if (isDownloaded) onInstall else onDownload,
                                 enabled = !isDownloading,
-                                modifier = Modifier.weight(1.25f),
-                                backdrop = null
+                                modifier = Modifier.weight(1.25f)
                             ) {
                                 Icon(
                                     Icons.Default.Download,
@@ -353,11 +352,8 @@ private fun StatTile(
     }
 }
 
-private fun formatSize(bytes: Long): String = when {
-    bytes <= 0L -> "—"
-    bytes < 1024L * 1024L -> "%.0f KB".format(bytes / 1024f)
-    else -> "%.1f MB".format(bytes / (1024f * 1024f))
-}
+private fun formatSize(bytes: Long): String =
+    if (bytes <= 0L) "—" else FormatUtils.formatBytes(bytes)
 
 @Composable
 fun DownloadProgressDialog(
@@ -407,10 +403,12 @@ fun DownloadProgressDialog(
                     )
                     LinearProgressIndicator(
                         progress = { (progress.percent / 100f).coerceIn(0f, 1f) },
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(CircleShape)
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
