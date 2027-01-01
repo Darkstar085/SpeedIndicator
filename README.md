@@ -19,21 +19,21 @@
 
 ---
 
-## ✨ Features
+## 📋 Features
 
-- ⚡ Real-time download and upload speed monitoring
-- 📊 Live speed waveform with peak speed, session duration, and daily reset countdown
-- 📶 Separate Wi-Fi and mobile data usage tracking
-- 📱 Per-app network data usage with search, sorting, and Wi-Fi/mobile breakdowns
-- 📅 Historical usage logs across 7-day, monthly, and 3-month views
-- 🎨 System, light, dark, and Pure Black OLED themes with dynamic color, preset accents, and custom solid/gradient colors
-- 🔔 Persistent live speed status bar indicator with optional upload speed and lock-screen visibility controls
-- 🔄 Automatic service recovery after process recreation and periodic six-hour recovery checks
-- ♻️ Automatic retry when the live speed stream encounters an error
-- 🔒 Usage Access, Battery Optimization, and OEM Auto-Start permission controls with guided Android 13+ restricted-settings help
-- ⬇️ Background update checks with SHA-256 verified APK downloads and in-app installation
-- 🚀 Foreground service with automatic startup after device boot
-- 📱 Modern Jetpack Compose and Material 3 UI with Vitro glassmorphism overlays, categorized Settings, floating navigation bar, and predictive back transitions
+- Real-time download and upload speed monitoring
+- Live speed waveform with peak speed, session duration, and daily reset countdown
+- Separate Wi-Fi and mobile data usage tracking
+- Per-app network data usage with search, sorting, and Wi-Fi/mobile breakdowns
+- Historical usage logs across 7-day, monthly, and 3-month views
+- System, light, dark, and Pure Black OLED themes with dynamic color, preset accents, and custom solid/gradient colors
+- Persistent live speed status bar indicator with optional upload speed and lock-screen visibility controls
+- Automatic service recovery after process recreation and periodic six-hour recovery checks
+- Automatic retry when the live speed stream encounters an error
+- Usage Access, Battery Optimization, and OEM Auto-Start permission controls with guided Android 13+ restricted-settings help
+- Background update checks with SHA-256 verified APK downloads and in-app installation
+- Foreground service with automatic startup after device boot
+- Jetpack Compose and Material 3 UI with Vitro glassmorphism overlays, categorized Settings, floating navigation bar, and predictive back transitions
 
 ## 🖼️ Screenshots
 
@@ -46,13 +46,13 @@
   <img width="48%" alt="Settings" src=".github/assets/settings.png" />
 </p>
 
-## 🧰 Tech Stack
+## 🛠️ Tech Stack
 
 | Area                    | Technology                                                                                                        |
 |-------------------------|-------------------------------------------------------------------------------------------------------------------|
 | Language                | Kotlin 2.4.21, Java 17                                                                                            |
 | Android                 | Min API 28, compile API 37.2 / target API 37                                                                      |
-| Build                   | Gradle 9.9.4, Android Gradle Plugin 9.5.3, KSP 2.3.15                                                             |
+| Build                   | Gradle 9.9.4, Android Gradle Plugin 9.5.3, KSP 2.3.16                                                             |
 | UI                      | Jetpack Compose (BOM 2026.12.00), Material 3, Navigation Compose 2.10.2, Lifecycle 2.11.1                         |
 | Dependency injection    | Hilt 2.61                                                                                                         |
 | Local storage           | Room 2.8.5, Preferences DataStore 1.3.0                                                                           |
@@ -137,14 +137,14 @@ data, domain, and UI packages.
 
 ### Architecture Overview
 
-- **`core`** — app-wide dependency injection, connectivity monitoring, foreground services, shared
+- **`core`**: app-wide dependency injection, connectivity monitoring, foreground services, shared
   traffic state, update handling, permissions, and notification utilities.
-- **`data`** — traffic and app-usage data sources, Room persistence, preferences, data mapping, and
+- **`data`**: traffic and app-usage data sources, Room persistence, preferences, data mapping, and
   repository implementations.
-- **`domain`** — usage and speed models, repository contracts, and application use cases.
-- **`ui`** — Jetpack Compose screens, ViewModels, navigation, reusable components, and theming.
+- **`domain`**: usage and speed models, repository contracts, and application use cases.
+- **`ui`**: Jetpack Compose screens, ViewModels, navigation, reusable components, and theming.
 
-## 🚀 Quick Start
+## ⚡ Quick Start
 
 ### Requirements
 
@@ -180,10 +180,10 @@ Speed Indicator uses Android's network and usage statistics APIs to measure traf
 usage information. Some features require additional system access, which can be enabled from
 **Settings** inside the app.
 
-- **Usage Access** — required for data usage tracking.
+- **Usage Access**: required for data usage tracking.
   > **Note for sideloaded APKs (Android 13+):** If **Allow permission** is greyed out with *"Controlled by restricted setting"*, tap the disabled toggle once, then open **Settings → Apps → Net Speed Indicator → `⋮` → Allow restricted settings** and return to **Usage Access**. (On Samsung One UI, if `⋮` is hidden, check **Settings → Security and privacy → Auto Blocker**.)
-- **Battery Optimization** — can be disabled to improve continuous monitoring reliability.
-- **Install Unknown Apps** — required when installing updates downloaded directly by the app.
+- **Battery Optimization**: can be disabled to improve continuous monitoring reliability.
+- **Install Unknown Apps**: required when installing updates downloaded directly by the app.
 
 ## 💡 Inspiration
 
@@ -203,5 +203,5 @@ Speed Indicator is licensed under the [MIT License](LICENSE).
 ---
 
 <p align="center">
-  <strong>Speed Indicator</strong> — Know your network at a glance.
+  <strong>Speed Indicator</strong>: Know your network at a glance.
 </p>
